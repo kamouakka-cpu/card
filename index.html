@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a1a10">
+<title>كارت الوفاء</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{
+  --bg:#f7f1e8; --card:#fffdfa; --text:#3a2a1c; --muted:#8b7765; --line:#e6d8c6;
+  --accent:#d07a17; --accent-soft:#fcefdc; --good:#1d7a4c; --good-soft:#e6f4ec;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1b120c; --card:#271a12; --text:#f3e7da; --muted:#b09c89; --line:#3d2a1e;
+    --accent:#ffb24a; --accent-soft:#35230f; --good:#55cc92; --good-soft:#13271c;
+    color-scheme: dark;
+  }
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  display:flex; flex-direction:column; align-items:center; min-height:100vh;
+}
+.wrap{width:100%; max-width:420px}
+.brand{text-align:center; margin:10px 0 16px}
+.brand .logo{font-size:30px}
+.brand .bn{font-weight:900; font-size:19px; margin-top:2px}
+.brand .bs{font-size:12.5px; color:var(--muted); font-weight:700}
+.card{background:var(--card); border:1.5px solid var(--line); border-radius:22px; padding:20px 18px; box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.hi{font-size:13px; color:var(--muted); font-weight:800}
+.name{font-size:26px; font-weight:900; line-height:1.25; margin:2px 0 14px; overflow-wrap:anywhere}
+.ring{display:flex; align-items:center; gap:14px; margin-bottom:14px}
+.ring svg{flex:0 0 auto}
+.ring .rt{min-width:0}
+.ring .big{font-size:32px; font-weight:900; line-height:1; direction:ltr; unicode-bidi:isolate}
+.ring .sm{font-size:13px; color:var(--muted); font-weight:800; margin-top:5px}
+.stamps{display:grid; grid-template-columns:repeat(auto-fit,minmax(34px,1fr)); gap:8px; margin:16px 0 6px}
+.st{aspect-ratio:1; border-radius:50%; border:2px dashed var(--line); display:grid; place-items:center; font-size:17px; color:var(--muted)}
+.st.on{border:2px solid var(--accent); background:var(--accent-soft); color:var(--accent)}
+.free .st.on{border-color:var(--good); background:var(--good-soft); color:var(--good)}
+.banner{margin-top:16px; border-radius:16px; padding:14px; text-align:center; font-weight:900; font-size:16px; background:var(--accent-soft); color:var(--accent)}
+.banner.win{background:var(--good-soft); color:var(--good); font-size:18px}
+.meta{display:flex; justify-content:space-between; gap:10px; margin-top:14px; font-size:12px; color:var(--muted); font-weight:700; flex-wrap:wrap}
+.tip{margin-top:18px; background:var(--card); border:1.5px dashed var(--line); border-radius:16px; padding:13px 15px; font-size:13px; line-height:1.65; color:var(--muted)}
+.tip b{color:var(--text)}
+.err{margin-top:20px; text-align:center; font-weight:800; color:var(--muted); line-height:1.7}
+.steps{margin:4px 0 2px}
+.sp{display:flex; gap:11px; align-items:flex-start; margin-bottom:13px; font-size:15px; line-height:1.6}
+.sp .n{flex:0 0 auto; width:27px; height:27px; border-radius:50%; background:var(--accent-soft); color:var(--accent); font-weight:900; display:grid; place-items:center; font-size:14px}
+.sk{animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.45}50%{opacity:.85}}
+button.rf{margin-top:14px; width:100%; border:1.5px solid var(--line); background:transparent; color:var(--muted); font:inherit; font-weight:800; font-size:13px; padding:11px; border-radius:14px; cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="logo">☕</div>
+    <div class="bn" id="bn">كارت الوفاء</div>
+    <div class="bs">بطاقة الزبون</div>
+  </div>
+  <div id="main"><div class="card sk"><div class="hi">كنجيبو الكارت ديالك...</div><div class="name">⋯</div></div></div>
+  <div class="tip" id="tip" hidden>
+    <b>زيد هاد الكارت للشاشة الرئيسية</b> باش تلقاها بسهولة:<br>
+    <span id="tipHow"></span>
+  </div>
+  <button class="rf" id="rf" hidden onclick="load(true)">تحديث</button>
+</div>
+
+<script>
+var KEY = "CB_CARD_V1";
+var cfg = null, cache = null, timer = null;
+
+function b64urlDecode(t){
+  t = String(t||"").replace(/-/g,"+").replace(/_/g,"/");
+  while (t.length % 4) t += "=";
+  return decodeURIComponent(escape(atob(t)));
+}
+function esc(t){ return String(t==null?"":t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
+
+function readCfg(){
+  var h = (location.hash||"").replace(/^#/,"");
+  if (h){
+    try{
+      var a = JSON.parse(b64urlDecode(h));
+      if (a && a.length === 3){            // وثيقة خاصة بالزبون وحدو
+        cfg = { p:a[0], k:a[1], doc:a[2] };
+        ls(KEY, JSON.stringify(cfg));
+        return;
+      }
+      if (a && a.length === 4){            // الشكل القديم: وثيقة مشتركة
+        cfg = { p:a[0], k:a[1], c:a[2], id:a[3] };
+        ls(KEY, JSON.stringify(cfg));
+        return;
+      }
+    }catch(e){}
+  }
+  try{ cfg = JSON.parse(ls(KEY)||"null"); }catch(e){ cfg = null; }
+}
+
+function docUrl(){
+  return "https://firestore.googleapis.com/v1/projects/"+encodeURIComponent(cfg.p)+
+         "/databases/(default)/documents/cards/"+encodeURIComponent(cfg.doc || cfg.c)+
+         "?key="+encodeURIComponent(cfg.k);
+}
+function cacheKey(){ return "CB_CARD_DATA_"+(cfg.doc || cfg.c); }
+
+function fmtWhen(ms){
+  if(!ms) return "";
+  var d = Math.floor((Date.now()-ms)/86400000);
+  if (d <= 0) return "اليوم";
+  if (d === 1) return "البارح";
+  return "من "+d+" يوم";
+}
+
+function render(data, stale){
+  var me = data.n != null ? data : null;
+  if (!me) for (var i=0;i<(data.c||[]).length;i++) if (data.c[i].i === cfg.id) me = data.c[i];
+  if (!me){
+    document.getElementById("main").innerHTML =
+      '<div class="err">ما لقيناش الكارت ديالك.<br>سول صاحب العربة يعاود يصيفط ليك الرابط.</div>';
+    return;
+  }
+  document.getElementById("bn").textContent = data.b || "كارت الوفاء";
+  var t = Math.max(2, data.t || 10), st = Math.max(0, Math.min(t, me.s||0));
+  var win = st >= t, left = Math.max(0, t - st);
+  var pct = st / t, R = 30, C = 2*Math.PI*R;
+
+  var dots = "";
+  for (var k=0;k<t;k++) dots += '<div class="st'+(k<st?" on":"")+'">'+(k<st?"☕":"")+'</div>';
+
+  document.getElementById("main").innerHTML =
+    '<div class="card'+(win?" free":"")+'">'+
+      '<div class="hi">كارت الوفاء ديال</div>'+
+      '<div class="name">'+esc(me.n)+'</div>'+
+      '<div class="ring">'+
+        '<svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true">'+
+          '<circle cx="38" cy="38" r="'+R+'" fill="none" stroke="var(--line)" stroke-width="8"/>'+
+          '<circle cx="38" cy="38" r="'+R+'" fill="none" stroke="'+(win?"var(--good)":"var(--accent)")+'" stroke-width="8" stroke-linecap="round" '+
+            'stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-pct)).toFixed(1)+'" transform="rotate(-90 38 38)"/>'+
+        '</svg>'+
+        '<div class="rt">'+
+          '<div class="big">'+st+' / '+t+'</div>'+
+          '<div class="sm">'+(win?"كمّلتي! 🎁":"باقي ليك "+left+(left===1?" كاس":" كيسان"))+'</div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="stamps">'+dots+'</div>'+
+      '<div class="banner'+(win?" win":"")+'">'+
+        (win ? "🎁 الكاس الجاي فابور" : "كل "+t+" كيسان = كاس فابور")+
+      '</div>'+
+      '<div class="meta">'+
+        '<span>'+(me.f>0 ? "خديتي "+me.f+(me.f===1?" كاس فابور":" كيسان فابور") : "مرحبا بيك ☕")+'</span>'+
+        '<span>'+(me.l?"آخر زيارة: "+fmtWhen(me.l):"")+'</span>'+
+      '</div>'+
+      (me.h>0 ? '<div class="meta"><span>🎁 منهم '+me.h+' هدية البداية</span></div>' : '')+
+      (stale ? '<div class="meta"><span>⚠️ بلا إنترنت — هادشي آخر ما عندنا</span></div>' : '')+
+    '</div>';
+}
+
+function showTip(){
+  var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+            (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  document.getElementById("tipHow").textContent = ios
+    ? "من Safari: زر المشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية»."
+    : "من Chrome: زر ⋮ ثم «إضافة إلى الشاشة الرئيسية».";
+  document.getElementById("tip").hidden = false;
+  document.getElementById("rf").hidden = false;
+}
+
+function showAbout(){
+  document.getElementById("bn").textContent = "كارت الوفاء";
+  document.getElementById("main").innerHTML =
+    '<div class="card">'+
+      '<div class="hi">مرحبا بيك</div>'+
+      '<div class="name" style="font-size:22px">كل كاس كيقرّبك لواحد فابور</div>'+
+      '<div class="steps">'+
+        '<div class="sp"><span class="n">1</span><span>سول المعلّم يسجّلك بسميتك — مرة وحدة وصافي.</span></div>'+
+        '<div class="sp"><span class="n">2</span><span>كل مرة كتجي، كيزيد ليك طابع فالكارت ديالك.</span></div>'+
+        '<div class="sp"><span class="n">3</span><span>ملي تكمّل العدد، الكاس اللي من بعد علينا 🎁</span></div>'+
+      '</div>'+
+      '<div class="banner">سول المعلّم يصيفط ليك الكارت ديالك</div>'+
+      '<div class="meta"><span>بلا تطبيق · بلا تسجيل · بلا رقم الهاتف</span></div>'+
+    '</div>';
+  document.getElementById("tip").hidden = true;
+  document.getElementById("rf").hidden = true;
+}
+
+function load(manual){
+  if (!cfg){ showAbout(); return; }
+  var old = null;
+  try{ old = JSON.parse(ls(cacheKey())||"null"); }catch(e){}
+  if (old && !manual) render(old, true);
+
+  fetch(docUrl(), { cache:"no-store" })
+    .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+    .then(function(j){
+      var raw = j && j.fields && j.fields.data && j.fields.data.stringValue;
+      if (!raw) throw new Error("فارغ");
+      var data = JSON.parse(raw);
+      ls(cacheKey(), raw);
+      render(data, false);
+      showTip();
+    })
+    .catch(function(){
+      if (old) { render(old, true); showTip(); }
+      else document.getElementById("main").innerHTML =
+        '<div class="err">ما قدرناش نجيبو الكارت.<br>تأكد من الإنترنت وعاود حاول.</div>';
+      showTip();
+    });
+}
+
+readCfg();
+load(false);
+window.addEventListener("hashchange", function(){ readCfg(); load(true); });
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) load(true); });
+setInterval(function(){ if(!document.hidden) load(true); }, 90000);
+</script>
+</body>
+</html>
