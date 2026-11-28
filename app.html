@@ -195,7 +195,7 @@ header {
 
 label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--text-muted); }
 
-input[type="text"], input[type="number"], input[type="password"], select, textarea {
+input[type="text"], input[type="number"], input[type="password"], input[type="tel"], input[type="url"], input[type="search"], input[type="email"], select, textarea {
   width: 100%;
   padding: 11px 12px;
   border: 1.5px solid var(--border);
@@ -741,11 +741,6 @@ header .brand-sub { color: rgba(255, 238, 215, 0.78); font-size: 12px; }
 .loy-tile.hit .ld, .loy-tile.hit .lw { color: var(--success); }
 .loy-tile.hit .lb i { background: var(--success); }
 .loy-tile.away { opacity: .62; border-style: dashed; }
-.loy-tile .ls { position: absolute; top: -7px; inset-inline-end: -7px; width: 24px; height: 24px; border-radius: 12px; background: var(--bg-card); border: 1.5px solid var(--border); font-size: 12px; line-height: 21px; cursor: pointer; padding: 0; }
-.loy-tile .lx { position: absolute; top: -7px; inset-inline-start: -7px; width: 24px; height: 24px; border-radius: 12px; background: var(--bg-card); color: var(--text-muted); border: 1.5px solid var(--border); font-weight: 900; font-size: 14px; line-height: 20px; cursor: pointer; padding: 0; }
-.loy-new { display: flex; gap: 6px; margin: 12px 0 2px; align-items: stretch; }
-.loy-new input { flex: 1 1 auto; min-width: 0; }
-.loy-new button { flex: 0 0 auto; width: auto; white-space: nowrap; padding-inline: 16px; }
 .loy-empty { text-align: center; color: var(--text-muted); font-weight: 700; font-size: 13px; padding: 18px 6px; }
 .away-row { padding: 11px 2px; border-bottom: 1px dashed var(--border); }
 .away-row:last-child { border-bottom: none; }
@@ -755,7 +750,32 @@ header .brand-sub { color: rgba(255, 238, 215, 0.78); font-size: 12px; }
 .away-row .aw-act input { flex: 1 1 auto; min-width: 0; direction: ltr; margin: 0; }
 .away-row .aw-wa { flex: 0 0 auto; border: none; border-radius: 12px; background: #25D366; color: #06301a; font: inherit; font-weight: 900; font-size: 13.5px; padding: 0 18px; cursor: pointer; white-space: nowrap; }
 .away-row .aw-wa[disabled] { background: var(--bg-soft); color: var(--text-muted); cursor: default; }
-.loy-box.editing .loy-tile { border-style: dashed; }
+.loy-tile .lm { position: absolute; top: -8px; inset-inline-start: -8px; width: 30px; height: 30px; border-radius: 15px; background: var(--bg-card); color: var(--text-main); border: 1.5px solid var(--border); font-weight: 900; font-size: 17px; line-height: 25px; cursor: pointer; padding: 0; letter-spacing: 1px; }
+.loy-add { display: block; width: 100%; margin: 0 0 10px; padding: 13px 12px; border-radius: 14px; border: 2px dashed var(--success); background: var(--success-bg); color: var(--success); font: inherit; font-weight: 900; font-size: 15px; cursor: pointer; text-align: center; overflow-wrap: anywhere; }
+.boost-box.cust-box { text-align: start; max-height: 90vh; overflow-y: auto; }
+.cust-name { font-size: 21px; font-weight: 900; color: var(--primary); text-align: center; overflow-wrap: anywhere; }
+.cust-prog { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; }
+.cust-prog .lb { flex: 1 1 auto; height: 9px; border-radius: 5px; background: var(--border); overflow: hidden; }
+.cust-prog .lb i { display: block; height: 100%; background: var(--accent); border-radius: 5px; }
+.cust-prog b { font-size: 16px; direction: ltr; unicode-bidi: isolate; }
+.cust-meta { font-size: 12.5px; color: var(--text-muted); font-weight: 800; text-align: center; margin-bottom: 12px; }
+.cust-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.cust-row > * { flex: 1 1 0; min-width: 0; }
+.cust-btn { display: block; width: 100%; padding: 13px 10px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--bg-soft); color: var(--text-main); font: inherit; font-weight: 900; font-size: 15px; cursor: pointer; margin-bottom: 8px; }
+.cust-row .cust-btn { margin-bottom: 0; }
+.cust-btn[disabled] { opacity: .45; cursor: default; }
+.cust-plus { background: var(--accent); border-color: var(--accent); color: var(--on-strong, #fff); }
+.cust-gift { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+.cust-soft { background: var(--bg-card); }
+.cust-wa { background: #25D366; border-color: #25D366; color: #06301a; }
+.cust-sec { margin: 6px 0 12px; padding: 12px 0; border-top: 1px dashed var(--border); border-bottom: 1px dashed var(--border); }
+.cust-sec label { text-align: start; display: block; font-size: 12.5px; font-weight: 800; color: var(--text-muted); margin: 6px 0 4px; }
+.cust-sec input { width: 100%; margin-bottom: 6px; }
+.cust-danger .cust-btn { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); font-size: 14px; }
+#undoBar { position: fixed; z-index: 1400; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); width: min(420px, calc(100% - 24px)); display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-radius: 16px; background: var(--bg-card); color: var(--text-main); border: 1.5px solid var(--accent); box-shadow: 0 10px 30px rgba(0,0,0,.28); }
+#undoBar[hidden] { display: none; }
+#undoBar span { flex: 1 1 auto; min-width: 0; font-weight: 800; font-size: 14px; overflow-wrap: anywhere; }
+#undoBar button { flex: 0 0 auto; border: none; border-radius: 12px; padding: 10px 14px; background: var(--accent); color: var(--on-strong, #fff); font: inherit; font-weight: 900; font-size: 14px; cursor: pointer; }
 .loy-rank { display: flex; justify-content: space-between; gap: 10px; padding: 7px 2px; border-bottom: 1px dashed var(--border); font-size: 13.5px; font-weight: 700; }
 .loy-rank:last-child { border-bottom: none; }
 .eat-total { display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 17px; margin: 14px 2px 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
@@ -1672,6 +1692,8 @@ body.role-staff .staff-only { display: block !important; }
           <button type="button" class="btn btn-sm" style="flex:0 0 auto; background:var(--accent-bg); color:var(--primary); padding-inline:18px;" onclick="saveFreeCupsFix()">حفظ</button>
         </div>
         <p class="hint" style="margin-bottom:0;">استعملها بعد التجارب. لا تمسّ الفلوس — هي فقط لتفسير الفرق في مدخول المشروبات.</p>
+        <button type="button" class="btn btn-danger btn-sm" style="width:100%; margin-top:12px;" onclick="loyClearAll()">🧹 مسح كل بيانات كارت الوفاء</button>
+        <p class="hint" style="margin-bottom:0;">كيمسح كل الزبناء والطوابع والكيسان الفابور — وعندك «تراجع» إلا غلطتي.</p>
       </div>
     </div>
 
@@ -2087,13 +2109,9 @@ service cloud.firestore {
   <div class="boost-box loy-box">
     <h3>⭐ كارت الوفاء</h3>
     <div class="loy-sub" id="loySub"></div>
-    <button type="button" class="btn btn-sm" id="loyEditBtn" style="width:100%; margin-bottom:10px; background:var(--bg-soft); color:var(--text-main);" onclick="toggleLoyEdit()">✎ تعديل الأسماء والأرقام</button>
-    <input type="search" id="loySearch" class="loy-search" placeholder="ابحث عن زبون بالاسم..." oninput="renderLoy()">
+    <input type="search" id="loySearch" class="loy-search" placeholder="🔍 ابحث، ولا اكتب سمية جديدة وزيدها…" autocomplete="off"
+           oninput="renderLoy()" onkeydown="if(event.key==='Enter'){event.preventDefault();var v=this.value.trim();if(v&&!loyExact(v))addLoyCustomer();}">
     <div id="loyList"></div>
-    <div class="loy-new">
-      <input type="text" id="loyNewName" placeholder="اسم زبون جديد" onkeydown="if(event.key==='Enter')addLoyCustomer()">
-      <button type="button" class="btn btn-success" onclick="addLoyCustomer()">+ زد</button>
-    </div>
     <button type="button" class="btn" style="width:100%; margin-top:12px; background:var(--bg-soft); color:var(--text-main);" onclick="closeLoy()">إغلاق</button>
   </div>
 </div>
@@ -2108,20 +2126,42 @@ service cloud.firestore {
 </div>
 
 <div id="loyEditPop" class="boost-pop" hidden style="z-index:1250;" onclick="if(event.target===this)closeLoyEdit()">
-  <div class="boost-box" style="text-align:start;">
-    <h3 id="loyEditTitle" style="text-align:center; color:var(--primary);">تعديل زبون</h3>
-    <div class="form-group"><label for="loyEditName">الاسم:</label><input type="text" id="loyEditName"></div>
-    <div class="form-group"><label for="loyEditPhone">رقم الواتساب (اختياري):</label><input type="tel" id="loyEditPhone" placeholder="06xxxxxxxx" style="direction:ltr;"></div>
-    <div class="grid-2">
-      <div class="form-group"><label for="loyEditStamps">الطوابع:</label><input type="number" id="loyEditStamps" step="1" min="0"></div>
-      <div class="form-group"><label for="loyEditFree">كيسان فابور خدا:</label><input type="number" id="loyEditFree" step="1" min="0"></div>
+  <div class="boost-box cust-box">
+    <div class="cust-name" id="custName"></div>
+    <div class="cust-prog"><span class="lb"><i id="custBar"></i></span><b id="custCount"></b></div>
+    <div class="cust-meta" id="custMeta"></div>
+
+    <div class="cust-row">
+      <button type="button" class="cust-btn" id="custMinus" onclick="loyMinus(loyEditId)">➖ نقّص</button>
+      <button type="button" class="cust-btn cust-plus" id="custPlus" onclick="loyStamp(loyEditId, true)">➕ زيد زيارة</button>
     </div>
-    <button type="button" class="btn btn-success" style="width:100%;" onclick="saveLoyEdit()">حفظ</button>
-    <div class="grid-2" style="margin-top:8px;">
-      <button type="button" class="btn btn-sm" style="background:var(--bg-soft); color:var(--text-main);" onclick="closeLoyEdit()">إلغاء</button>
-      <button type="button" class="btn btn-danger btn-sm" onclick="deleteLoyEdit()">حذف الزبون</button>
+    <button type="button" class="cust-btn cust-gift" id="custGift" onclick="loyGiveFree(loyEditId)">🎁 عطيه الكاس الفابور</button>
+    <button type="button" class="cust-btn cust-soft" id="custUndoFree" onclick="loyUndoFree(loyEditId)">↩️ رجّع آخر كاس فابور</button>
+
+    <div class="cust-sec">
+      <label for="loyEditName">الاسم</label>
+      <input type="text" id="loyEditName">
+      <label for="loyEditPhone">رقم الواتساب (اختياري)</label>
+      <input type="tel" id="loyEditPhone" placeholder="06xxxxxxxx" style="direction:ltr;">
+      <button type="button" class="btn btn-success" style="width:100%;" onclick="saveLoyCustInfo()">حفظ الاسم والرقم</button>
     </div>
+
+    <div class="cust-row" id="custShareRow">
+      <button type="button" class="cust-btn cust-soft" id="custShare" onclick="shareCard(loyEditId)">📲 صيفط الكارت</button>
+      <button type="button" class="cust-btn cust-wa" id="custWa" onclick="waOpen(loyEditId)">💬 واتساب</button>
+    </div>
+
+    <div class="cust-row cust-danger">
+      <button type="button" class="cust-btn" onclick="loyResetCard(loyEditId)">🧹 صفّر الكارت</button>
+      <button type="button" class="cust-btn" onclick="loyDelete(loyEditId)">🗑️ حذف الزبون</button>
+    </div>
+    <button type="button" class="btn" style="width:100%; margin-top:10px; background:var(--bg-soft); color:var(--text-main);" onclick="closeLoyEdit()">إغلاق</button>
   </div>
+</div>
+
+<div id="undoBar" hidden role="status" aria-live="polite">
+  <span id="undoText"></span>
+  <button type="button" onclick="loyUndoLast()">↩️ تراجع</button>
 </div>
 
 <div id="eatPop" class="boost-pop" hidden onclick="if(event.target===this)closeEat()">
@@ -2141,7 +2181,7 @@ service cloud.firestore {
 </div>
 
 <footer class="footer-bar">
-  <span>Coffee Boost Pro v14.4</span>
+  <span>Coffee Boost Pro v14.5</span>
   <span id="lastSavedLabel">آخر حفظ تلقائي: الآن</span>
 </footer>
 
@@ -2334,7 +2374,7 @@ function normalizeState() {
   if (typeof s.loyaltyHead !== "number") s.loyaltyHead = 0;
   for (var ci = 0; ci < appState.customers.length; ci++) {
     var cc = appState.customers[ci];
-    cc.stamps = num(cc.stamps); cc.visits = num(cc.visits); cc.free = num(cc.free); cc.last = num(cc.last); cc.head = num(cc.head); cc.phone = String(cc.phone || "");
+    cc.stamps = num(cc.stamps); cc.visits = num(cc.visits); cc.free = num(cc.free); cc.last = num(cc.last); cc.head = num(cc.head); cc.phone = String(cc.phone || ""); cc.freeWeek = num(cc.freeWeek); cc.freeWeekKey = String(cc.freeWeekKey || "");
     if (!cc.id) cc.id = "c_" + ci + "_" + Date.now();
   }
   if (typeof w.freeCups !== "number") w.freeCups = 0;
@@ -6269,7 +6309,7 @@ var NATIVE = (function() { try { return window.BarakaNative && window.BarakaNati
 /* ==================== APP UPDATES THROUGH THE FAMILY SYNC ====================
    Kamal picks a new page file (or sends the one he runs); it goes to Firestore as <code>-page,
    and every phone with the same sync code downloads it, keeps it waiting, and switches with one tap. */
-var APP_BUILD = 1325; // raise with every new version of this file
+var APP_BUILD = 1326; // raise with every new version of this file
 var lastPageCheck = 0, pageBusy = false;
 function renderUpdCard() {
   var card = document.getElementById("updCard"); if (!card) return;
@@ -6594,75 +6634,273 @@ function daysSince(ts) {
 
 function loyFind(id) { var c = loyCustomers(); for (var i = 0; i < c.length; i++) if (c[i].id === id) return c[i]; return null; }
 
-function addLoyCustomer() {
-  var inp = document.getElementById("loyNewName");
-  var name = (inp.value || "").trim();
-  if (!name) { showToast("اكتب اسم الزبون", "var(--danger)"); return; }
-  var c = loyCustomers();
-  for (var i = 0; i < c.length; i++) {
-    if (c[i].name === name) { showToast(name + " مسجّل من قبل", "var(--danger)"); inp.value = ""; return; }
+/* ==================== إضافة وحذف سهلين، مع «تراجع» لكل حركة ====================
+   ضغطة على السمية = زيارة. «⋯» على كل زبون = كل الخيارات بأزرار كبار.
+   كل حركة كتخلي شريط «تراجع» فالتحت بضع ثواني. */
+var loyUndoStack = [], undoTimer = null;
+
+function loyWeekKey() { return (appState.currentWeek && appState.currentWeek.startDate) || ""; }
+function loyFreeThisWeek(c) { return c && c.freeWeekKey === loyWeekKey() ? num(c.freeWeek) : 0; }
+function loyIndex(id) { var a = loyCustomers(); for (var i = 0; i < a.length; i++) if (a[i].id === id) return i; return -1; }
+function loyClone(o) { return JSON.parse(JSON.stringify(o)); }
+
+/* صورة قبل الحركة: ids = لائحة زبناء، أو null = الكل */
+function loySnap(label, ids) {
+  var w = appState.currentWeek;
+  var s = { label: label, freeCups: w ? num(w.freeCups) : 0, all: null, items: [] };
+  if (!ids) s.all = loyClone(loyCustomers());
+  else for (var k = 0; k < ids.length; k++) {
+    var i = loyIndex(ids[k]);
+    s.items.push({ id: ids[k], idx: i, before: i >= 0 ? loyClone(loyCustomers()[i]) : null });
   }
-  var head = loyHead();
-  c.push({ id: "c_" + Date.now() + "_" + Math.floor(Math.random() * 999), name: name, stamps: head, head: head, visits: 0, free: 0, last: 0, created: Date.now() });
-  inp.value = "";
-  var sb = document.getElementById("loySearch"); if (sb) sb.value = "";
-  logAction("زبون جديد في كارت الوفاء: " + name);
-  cardsMark(c[c.length - 1].id);
-  playSound("coin");
-  saveState(); cardsSchedule(); renderLoy(); renderLoyCard();
+  loyUndoStack.push(s);
+  if (loyUndoStack.length > 30) loyUndoStack.shift();
 }
 
-function loyStamp(id) {
+function showUndo(text) {
+  var bar = document.getElementById("undoBar"); if (!bar) return;
+  document.getElementById("undoText").textContent = text;
+  bar.hidden = false;
+  if (undoTimer) clearTimeout(undoTimer);
+  undoTimer = setTimeout(hideUndo, 7000);
+}
+function hideUndo() {
+  var bar = document.getElementById("undoBar"); if (bar) bar.hidden = true;
+  if (undoTimer) { clearTimeout(undoTimer); undoTimer = null; }
+}
+
+function loyAfter(ids) {
+  if (ids) for (var i = 0; i < ids.length; i++) cardsMark(ids[i]);
+  saveState(); cardsSchedule();
+  renderLoy(); renderLoyCard(); renderLoyCust();
+}
+
+function loyUndoLast() {
+  var s = loyUndoStack.pop();
+  hideUndo();
+  if (!s) return;
+  var w = appState.currentWeek;
+  if (s.all) {
+    var now = loyCustomers().map(function (c) { return c.id; });
+    appState.customers = s.all;
+    var back = s.all.map(function (c) { return c.id; });
+    for (var a = 0; a < now.length; a++) if (back.indexOf(now[a]) === -1) cardsRetire(now[a]);
+    cardsMark(null);
+  } else {
+    for (var k = 0; k < s.items.length; k++) {
+      var it = s.items[k], arr = loyCustomers(), i = loyIndex(it.id);
+      if (it.before) {
+        if (i >= 0) arr[i] = it.before;
+        else arr.splice(Math.max(0, Math.min(it.idx, arr.length)), 0, it.before);
+        cardsMark(it.id);
+      } else if (i >= 0) {                 // كانت «زيادة زبون»: نحيدوه
+        arr.splice(i, 1);
+        cardsRetire(it.id);
+      }
+    }
+  }
+  if (w) w.freeCups = s.freeCups;
+  logAction("تراجع: " + s.label);
+  playSound("nav");
+  saveState(); cardsSchedule();
+  renderLoy(); renderLoyCard(); renderLoyCust(); renderAll();
+  showToast("↩️ رجعنا: " + s.label, "var(--accent)");
+}
+
+/* ---------- زيادة زبون: من خانة البحث نفسها ---------- */
+function loyExact(name) {
+  var n = String(name || "").trim().toLowerCase(), a = loyCustomers();
+  for (var i = 0; i < a.length; i++) if (String(a[i].name).trim().toLowerCase() === n) return a[i];
+  return null;
+}
+
+function addLoyCustomer() {
+  var inp = document.getElementById("loySearch");
+  var name = ((inp && inp.value) || "").trim();
+  if (!name) { showToast("اكتب سمية الزبون فالخانة الفوق", "var(--danger)"); if (inp) inp.focus(); return; }
+  if (loyExact(name)) { showToast(name + " مسجّل من قبل — ها هو فاللائحة", "var(--accent)"); renderLoy(); return; }
+  var head = loyHead();
+  var c = { id: "c_" + Date.now() + "_" + Math.floor(Math.random() * 999), name: name, stamps: head, head: head,
+            visits: 0, free: 0, freeWeek: 0, freeWeekKey: "", last: 0, phone: "", created: Date.now() };
+  loySnap("زيادة " + name, [c.id]);
+  loyCustomers().push(c);
+  if (inp) inp.value = "";
+  logAction("زبون جديد في كارت الوفاء: " + name);
+  playSound("coin");
+  loyAfter([c.id]);
+  showUndo("✓ تزاد " + name);
+}
+
+/* ---------- زيارة: + و − ---------- */
+function loyStamp(id, fromSheet) {
   var c = loyFind(id); if (!c) return;
-  if (num(c.stamps) >= loyTarget()) { loyGiveFree(id); return; }
+  var t = loyTarget();
+  if (num(c.stamps) >= t) { if (!fromSheet) loyGiveFree(id); return; }
+  loySnap("زيارة " + c.name, [id]);
   c.stamps = num(c.stamps) + 1;
   c.visits = num(c.visits) + 1;
   c.last = Date.now();
-  cardsMark(id);
-  playSound("tap");
-  if (num(c.stamps) >= loyTarget()) {
-    showToast("🎁 " + c.name + " كمّل " + loyTarget() + " — الكاس الجاي فابور!", "var(--success)");
-    playSound("achieve");
-  }
-  saveState(); cardsSchedule(); renderLoy(); renderLoyCard();
+  if (num(c.stamps) >= t) { playSound("achieve"); showUndo("🎁 " + c.name + " كمّل " + t + " — الكاس الجاي فابور"); }
+  else { playSound("tap"); showUndo("✓ " + c.name + " · " + c.stamps + " / " + t); }
+  loyAfter([id]);
 }
 
-function loyUndo(id, ev) {
-  if (ev) ev.stopPropagation();
+function loyMinus(id) {
   var c = loyFind(id); if (!c) return;
-  if (num(c.stamps) <= 0) {
-    if (confirm("تشطب " + c.name + " من كارت الوفاء؟")) {
-      cardsRetire(id);
-      appState.customers = loyCustomers().filter(function (x) { return x.id !== id; });
-      logAction("حذف زبون من كارت الوفاء: " + c.name);
-      saveState(); cardsSchedule(); renderLoy(); renderLoyCard();
-    }
-    return;
-  }
+  if (num(c.stamps) <= 0) { showToast("الكارت ديال " + c.name + " خاوية أصلاً", "var(--accent)"); return; }
+  loySnap("نقص زيارة " + c.name, [id]);
   c.stamps = num(c.stamps) - 1;
   c.visits = Math.max(0, num(c.visits) - 1);
-  cardsMark(id);
   playSound("error");
-  saveState(); cardsSchedule(); renderLoy(); renderLoyCard();
+  loyAfter([id]);
+  showUndo("➖ " + c.name + " · " + c.stamps + " / " + loyTarget());
 }
+function loyUndo(id, ev) { if (ev) ev.stopPropagation(); loyMinus(id); }   // الاسم القديم
 
+/* ---------- الكاس الفابور: عطاء وتراجع ---------- */
 function loyGiveFree(id) {
   var c = loyFind(id); if (!c) return;
+  if (num(c.stamps) < loyTarget()) { showToast(c.name + " باقي ما كمّلش " + loyTarget(), "var(--accent)"); return; }
   if (!confirm("عطيتي " + c.name + " الكاس الفابور؟")) return;
-  c.stamps = loyHead();
+  loySnap("كاس فابور " + c.name, [id]);
+  var wk = loyWeekKey();
+  if (c.freeWeekKey !== wk) { c.freeWeekKey = wk; c.freeWeek = 0; }
+  c.freeWeek = num(c.freeWeek) + 1;
   c.free = num(c.free) + 1;
+  c.stamps = loyHead();
   c.last = Date.now();
-  cardsMark(id);
   var w = appState.currentWeek;
   if (w) w.freeCups = num(w.freeCups) + 1;
   logAction("كاس فابور لـ " + c.name + " (أكمل " + loyTarget() + " زيارة)");
-  showToast("مبروك عليه 🎁 — تسجّل في حساب المشروبات", "var(--success)");
   playSound("goal");
-  saveState(); cardsSchedule(); renderLoy(); renderLoyCard(); renderAll();
+  loyAfter([id]); renderAll();
+  showUndo("🎁 " + c.name + " خدا الكاس الفابور");
 }
+
+function loyUndoFree(id) {
+  var c = loyFind(id); if (!c) return;
+  if (num(c.free) <= 0) { showToast(c.name + " ما خدا حتى كاس فابور", "var(--accent)"); return; }
+  loySnap("رجوع كاس فابور " + c.name, [id]);
+  c.free = num(c.free) - 1;
+  c.stamps = loyTarget();
+  var w = appState.currentWeek;
+  if (loyFreeThisWeek(c) > 0) {
+    c.freeWeek = num(c.freeWeek) - 1;
+    if (w) w.freeCups = Math.max(0, num(w.freeCups) - 1);
+  }
+  logAction("رجوع آخر كاس فابور لـ " + c.name);
+  playSound("nav");
+  loyAfter([id]); renderAll();
+  showUndo("↩️ تحيّد الكاس الفابور ديال " + c.name);
+}
+
+/* ---------- تصفير وحذف (كيحيّدو حتى الفابور ديال هاد الأسبوع من العدّاد) ---------- */
+function loyDropWeekFree(c) {
+  var n = loyFreeThisWeek(c), w = appState.currentWeek;
+  if (n > 0 && w) w.freeCups = Math.max(0, num(w.freeCups) - n);
+}
+
+function loyResetCard(id) {
+  var c = loyFind(id); if (!c) return;
+  if (!confirm("تصفّر الكارت ديال " + c.name + "؟ الطوابع والزيارات والكيسان الفابور كيرجعو 0.")) return;
+  loySnap("تصفير " + c.name, [id]);
+  loyDropWeekFree(c);
+  c.stamps = loyHead(); c.visits = 0; c.free = 0; c.freeWeek = 0; c.freeWeekKey = ""; c.last = 0;
+  logAction("تصفير كارت " + c.name);
+  playSound("error");
+  loyAfter([id]); renderAll();
+  showUndo("🧹 تصفّرات الكارت ديال " + c.name);
+}
+
+function loyDelete(id) {
+  var c = loyFind(id); if (!c) return;
+  if (!confirm("تشطب " + c.name + " من كارت الوفاء؟")) return;
+  loySnap("حذف " + c.name, [id]);
+  loyDropWeekFree(c);
+  cardsRetire(id);
+  appState.customers = loyCustomers().filter(function (x) { return x.id !== id; });
+  logAction("حذف زبون من كارت الوفاء: " + c.name);
+  playSound("error");
+  closeLoyCust();
+  saveState(); cardsSchedule(); renderLoy(); renderLoyCard(); renderAll();
+  showUndo("🗑️ تشطب " + c.name);
+}
+
+function loyClearAll() {
+  if (!isAdmin()) return;
+  var n = loyCustomers().length;
+  if (n === 0) { showToast("ما كاين حتى زبون", "var(--accent)"); return; }
+  if (!confirm("تمسح " + n + " زبون وكل الطوابع والكيسان الفابور ديال كارت الوفاء؟")) return;
+  loySnap("مسح كل كارت الوفاء", null);
+  var ids = loyCustomers().map(function (c) { return c.id; });
+  for (var i = 0; i < ids.length; i++) cardsRetire(ids[i]);
+  appState.customers = [];
+  if (appState.currentWeek) appState.currentWeek.freeCups = 0;
+  logAction("مسح كل بيانات كارت الوفاء (" + n + " زبون)");
+  playSound("error");
+  saveState(); renderLoy(); renderLoyCard(); renderAll();
+  showUndo("🧹 تمسح كلشي (" + n + " زبون)");
+}
+
+/* ---------- لوحة الزبون («⋯») ---------- */
+function openLoyCust(id, ev) {
+  if (ev) ev.stopPropagation();
+  var c = loyFind(id); if (!c) return;
+  loyEditId = id;
+  document.getElementById("loyEditName").value = c.name || "";
+  document.getElementById("loyEditPhone").value = c.phone || "";
+  document.getElementById("loyEditPop").hidden = false;
+  renderLoyCust();
+  playSound("open");
+}
+function openLoyEdit(id) { openLoyCust(id); }                 // الاسم القديم
+function closeLoyCust() { var p = document.getElementById("loyEditPop"); if (p) p.hidden = true; loyEditId = null; }
+function closeLoyEdit() { closeLoyCust(); playSound("nav"); }
+
+function renderLoyCust() {
+  var pop = document.getElementById("loyEditPop");
+  if (!pop || pop.hidden || !loyEditId) return;
+  var c = loyFind(loyEditId);
+  if (!c) { closeLoyCust(); return; }
+  var t = loyTarget(), st = num(c.stamps), ready = st >= t;
+  document.getElementById("custName").textContent = c.name;
+  document.getElementById("custBar").style.width = Math.max(0, Math.min(100, Math.round(st / t * 100))) + "%";
+  document.getElementById("custCount").textContent = st + " / " + t;
+  var d = daysSince(c.last);
+  document.getElementById("custMeta").textContent =
+    num(c.visits) + " زيارة · " + num(c.free) + " كاس فابور" +
+    (c.last ? " · آخر زيارة: " + (d === 0 ? "اليوم" : d === 1 ? "البارح" : "من " + d + " يوم") : " · جديد");
+  document.getElementById("custMinus").disabled = st <= 0;
+  document.getElementById("custPlus").disabled = ready;
+  var g = document.getElementById("custGift");
+  g.disabled = !ready;
+  g.textContent = ready ? "🎁 عطيه الكاس الفابور" : "🎁 الكاس الفابور (باقي " + (t - st) + ")";
+  document.getElementById("custUndoFree").hidden = num(c.free) <= 0;
+  document.getElementById("custShare").hidden = !cardsOn();
+  document.getElementById("custWa").hidden = !waValid(c.phone);
+  document.getElementById("custShareRow").hidden = !cardsOn() && !waValid(c.phone);
+}
+
+function saveLoyCustInfo() {
+  var c = loyFind(loyEditId); if (!c) { closeLoyCust(); return; }
+  var nm = (document.getElementById("loyEditName").value || "").trim();
+  if (!nm) { showToast("الاسم ماقدرش يكون خاوي", "var(--danger)"); return; }
+  var ph = (document.getElementById("loyEditPhone").value || "").trim();
+  if (ph && !waValid(ph)) { showToast("الرقم ماشي صحيح. مثال: 0612345678", "var(--danger)"); return; }
+  var other = loyExact(nm);
+  if (other && other.id !== c.id) { showToast("كاين زبون آخر بنفس السمية", "var(--danger)"); return; }
+  loySnap("تعديل " + c.name, [c.id]);
+  c.name = nm; c.phone = ph;
+  logAction("تعديل زبون: " + nm);
+  loyAfter([c.id]);
+  showUndo("✓ تسجّل " + nm);
+}
+function saveLoyEdit() { saveLoyCustInfo(); }                  // الاسم القديم
+function deleteLoyEdit() { loyDelete(loyEditId); }            // الاسم القديم
 
 function openLoy() {
   var sb = document.getElementById("loySearch"); if (sb) sb.value = "";
+  closeLoyCust();
   document.getElementById("loyPop").hidden = false;
   renderLoy();
   playSound("open");
@@ -6681,9 +6919,12 @@ function renderLoy() {
   var all = loyCustomers().slice();
   var t = loyTarget();
   document.getElementById("loySub").textContent =
-    all.length === 0 ? "زد أسماء الزبناء اللي كيرجعو. ضغطة وحدة على السمية = زيارة."
-                     : "ضغطة على السمية = زيارة. " + t + " زيارات = كاس فابور.";
+    all.length === 0 ? "اكتب سمية الزبون فالخانة، وضغط «زيد». من بعد: ضغطة على السمية = زيارة."
+                     : "ضغطة على السمية = زيارة · «⋯» = كل الخيارات · " + t + " زيارات = كاس فابور.";
   var list = all.filter(function (c) { return !q || String(c.name).toLowerCase().indexOf(q) !== -1; });
+  var rawQ = ((document.getElementById("loySearch") || {}).value || "").trim();
+  var addBtn = (rawQ && !loyExact(rawQ))
+    ? '<button type="button" class="loy-add" onclick="addLoyCustomer()">➕ زيد «' + escapeHtml(rawQ) + '» كزبون جديد</button>' : '';
   // الجاهزون للهدية أولاً، ثم الأحدث زيارة
   list.sort(function (a, b) {
     var ha = num(a.stamps) >= t ? 1 : 0, hb = num(b.stamps) >= t ? 1 : 0;
@@ -6691,18 +6932,17 @@ function renderLoy() {
     return num(b.last) - num(a.last);
   });
   if (list.length === 0) {
-    box.innerHTML = '<div class="loy-empty">' + (all.length === 0 ? "ما كاين حتى زبون مسجّل بعد." : "ما لقينا حتى زبون بهاد الاسم.") + '</div>';
+    box.innerHTML = addBtn + (addBtn ? '' : '<div class="loy-empty">' + (all.length === 0 ? "ما كاين حتى زبون. اكتب سميتو فالخانة الفوق." : "ما لقينا حتى زبون بهاد الاسم.") + '</div>');
     return;
   }
-  var h = '<div class="loy-grid">';
+  var h = addBtn + '<div class="loy-grid">';
   for (var i = 0; i < list.length; i++) {
     var c = list[i], st = num(c.stamps), hit = st >= t;
     var d = daysSince(c.last), away = d !== null && d >= LOY_AWAY_DAYS;
     var pct = Math.max(0, Math.min(100, Math.round(st / t * 100)));
     var wl = hit ? "🎁 كاس فابور" : (c.last ? (d === 0 ? "اليوم" : (d === 1 ? "البارح" : "من " + d + " يوم")) : "جديد");
-    h += '<button type="button" class="loy-tile' + (hit ? " hit" : "") + (away ? " away" : "") + '" onclick="' + (loyEdit ? 'openLoyEdit' : 'loyStamp') + '(\'' + c.id + '\')">' +
-         '<span class="lx" onclick="loyUndo(\'' + c.id + '\', event)">−</span>' +
-         (cardsOn() ? '<span class="ls" onclick="shareCard(\'' + c.id + '\', event)">📲</span>' : '') +
+    h += '<button type="button" class="loy-tile' + (hit ? " hit" : "") + (away ? " away" : "") + '" onclick="loyStamp(\'' + c.id + '\')">' +
+         '<span class="lm" role="button" aria-label="خيارات ' + escapeHtml(c.name) + '" onclick="openLoyCust(\'' + c.id + '\', event)">⋯</span>' +
          '<span class="ln">' + escapeHtml(c.name) + '</span>' +
          '<span class="lb"><i style="width:' + pct + '%"></i></span>' +
          '<span class="ld">' + st + ' / ' + t + '</span>' +
@@ -6802,60 +7042,6 @@ function renderAway() {
          '</div></div>';
   }
   box.innerHTML = h;
-}
-
-/* ---------- وضع التعديل ---------- */
-function toggleLoyEdit() {
-  loyEdit = !loyEdit;
-  var btn = document.getElementById("loyEditBtn");
-  if (btn) {
-    btn.textContent = loyEdit ? "✓ سالينا التعديل" : "✎ تعديل الأسماء والأرقام";
-    btn.style.background = loyEdit ? "var(--accent)" : "var(--bg-soft)";
-    btn.style.color = loyEdit ? "var(--on-strong, #fff)" : "var(--text-main)";
-  }
-  var bx = document.querySelector("#loyPop .loy-box");
-  if (bx) bx.classList.toggle("editing", loyEdit);
-  renderLoy();
-  playSound("tap");
-}
-
-function openLoyEdit(id) {
-  var c = loyFind(id); if (!c) return;
-  loyEditId = id;
-  document.getElementById("loyEditTitle").textContent = "تعديل: " + c.name;
-  document.getElementById("loyEditName").value = c.name || "";
-  document.getElementById("loyEditPhone").value = c.phone || "";
-  document.getElementById("loyEditStamps").value = num(c.stamps);
-  document.getElementById("loyEditFree").value = num(c.free);
-  document.getElementById("loyEditPop").hidden = false;
-  playSound("open");
-}
-function closeLoyEdit() { document.getElementById("loyEditPop").hidden = true; loyEditId = null; playSound("nav"); }
-
-function saveLoyEdit() {
-  var c = loyFind(loyEditId); if (!c) { closeLoyEdit(); return; }
-  var nm = (document.getElementById("loyEditName").value || "").trim();
-  if (!nm) { showToast("الاسم ماقدرش يكون خاوي", "var(--danger)"); return; }
-  var ph = (document.getElementById("loyEditPhone").value || "").trim();
-  if (ph && !waValid(ph)) { showToast("الرقم ماشي صحيح. مثال: 0612345678", "var(--danger)"); return; }
-  var st = Math.max(0, Math.min(loyTarget(), Math.round(num(document.getElementById("loyEditStamps").value))));
-  var fr = Math.max(0, Math.round(num(document.getElementById("loyEditFree").value)));
-  c.name = nm; c.phone = ph; c.stamps = st; c.free = fr;
-  cardsMark(c.id);
-  logAction("تعديل زبون: " + nm);
-  saveState(); cardsSchedule(c.id);
-  closeLoyEdit(); renderLoy(); renderLoyCard();
-  showToast("تسجّل 👌", "var(--success)");
-}
-
-function deleteLoyEdit() {
-  var c = loyFind(loyEditId); if (!c) return;
-  if (!confirm("تشطب " + c.name + " من كارت الوفاء؟")) return;
-  cardsRetire(c.id);
-  appState.customers = loyCustomers().filter(function (x) { return x.id !== c.id; });
-  logAction("حذف زبون من كارت الوفاء: " + c.name);
-  saveState();
-  closeLoyEdit(); renderLoy(); renderLoyCard();
 }
 
 function renderLoyCard() {
