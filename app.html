@@ -538,6 +538,9 @@ summary {
   margin-top: 8px;
   line-height: 1.7;
 }
+.upd-say { margin: 8px 0 0; padding: 9px 11px; border-radius: 10px; background: var(--bg-soft); color: var(--text-main); font-size: 13.5px; line-height: 1.6; }
+.upd-say.ok { color: var(--success); }
+.upd-say.bad { color: var(--danger); }
 
 table.simple-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 table.simple-table th, table.simple-table td {
@@ -1771,17 +1774,17 @@ body.role-staff .staff-only { display: block !important; }
     <div class="card" id="updCard" hidden>
       <div class="card-title"><span>تحديث التطبيق</span><span class="badge badge-muted" id="updVer">-</span></div>
       <p class="hint" style="margin-top:0;" id="updState">التحديثات التي يرسلها Kamal تصل وحدها عند فتح التطبيق. بياناتك تبقى كما هي.</p>
-      <button type="button" class="btn btn-sm" style="width:100%; background:var(--accent-bg); color:var(--primary);" onclick="pageCheck(true)">البحث عن تحديث الآن</button>
+      <button type="button" class="btn btn-sm" id="updCheckBtn" style="width:100%; background:var(--accent-bg); color:var(--primary);" onclick="pageCheck(true)">البحث عن تحديث الآن</button>
       <div id="updAdmin" hidden>
-        <button type="button" class="btn btn-success btn-sm" style="width:100%; margin-top:8px;" onclick="pickFile('update','updFile')">📂 تحديث من ملف وإرساله لـ ABD</button>
-        <button type="button" class="btn btn-sm" style="width:100%; margin-top:8px; background:var(--accent-bg); color:var(--primary);" onclick="sendCurrentPage()">📤 أرسل نسخة هاتفي لـ ABD</button>
-        <input type="file" id="updFile" accept=".html,text/html" hidden onchange="updateFromFile(event)">
-        <p class="hint">ضع ملف التحديث (coffee-boost-….html) في هاتفك واختره هنا: يتحدث تطبيقك، ويصل التحديث لهاتف ABD وحده. يلزم أن تكون المزامنة مفعّلة.</p>
+        <label for="updUrl">🔗 رابط التحديثات:</label>
+        <input type="url" id="updUrl" placeholder="https://kamouakka-cpu.github.io/card/app.html" style="direction:ltr; font-size:12.5px;">
+        <button type="button" class="btn btn-success btn-sm" id="updUrlBtn" style="width:100%; margin-top:8px;" onclick="updateFromUrl()">⬇️ حمّل وحدّث</button>
+        <p class="upd-say" id="updSay" role="status" aria-live="polite" hidden></p>
+        <p class="hint">كل نسخة جديدة توضع في هذا الرابط. التطبيق يتحقق منه وحده عند الفتح ويُظهر «✨ تحديث جديد». بعد أن يتحدث هاتفك، تُرسَل النسخة لـ ABD وحدها. بياناتك تبقى كما هي.</p>
         <div style="margin-top:12px; padding-top:12px; border-top:1px dashed var(--border);">
-          <label for="updUrl">🔗 تحديث من رابط (بلا اختيار ملف):</label>
-          <input type="url" id="updUrl" placeholder="https://raw.githubusercontent.com/..." style="direction:ltr; font-size:12.5px;">
-          <button type="button" class="btn btn-success btn-sm" style="width:100%; margin-top:8px;" onclick="updateFromUrl()">⬇️ حمّل وحدّث</button>
-          <p class="hint">إن كان اختيار الملف يُغلق التطبيق، استعمل هذا بدله: ارفع ملف التحديث إلى GitHub واضغط على Raw وانسخ الرابط هنا. الرابط يُحفظ، فالمرة القادمة ضغطة واحدة.</p>
+          <button type="button" class="btn btn-sm" style="width:100%; background:var(--accent-bg); color:var(--primary);" onclick="pickFile('update','updFile')">📂 تحديث من ملف في الهاتف</button>
+          <button type="button" class="btn btn-sm" style="width:100%; margin-top:8px; background:var(--accent-bg); color:var(--primary);" onclick="sendCurrentPage()">📤 أرسل نسخة هاتفي لـ ABD</button>
+          <input type="file" id="updFile" accept=".html,text/html" hidden onchange="updateFromFile(event)">
         </div>
       </div>
     </div>
@@ -2181,7 +2184,7 @@ service cloud.firestore {
 </div>
 
 <footer class="footer-bar">
-  <span>Coffee Boost Pro v14.5</span>
+  <span id="appVer">Coffee Boost Pro v14.6</span>
   <span id="lastSavedLabel">آخر حفظ تلقائي: الآن</span>
 </footer>
 
@@ -6309,16 +6312,23 @@ var NATIVE = (function() { try { return window.BarakaNative && window.BarakaNati
 /* ==================== APP UPDATES THROUGH THE FAMILY SYNC ====================
    Kamal picks a new page file (or sends the one he runs); it goes to Firestore as <code>-page,
    and every phone with the same sync code downloads it, keeps it waiting, and switches with one tap. */
-var APP_BUILD = 1326; // raise with every new version of this file
+var APP_BUILD = 1327; // raise with every new version of this file
 var lastPageCheck = 0, pageBusy = false;
+function updStateSay(txt) { var st = document.getElementById("updState"); if (st) { st.textContent = txt; st.setAttribute("data-live", "1"); } }
 function renderUpdCard() {
   var card = document.getElementById("updCard"); if (!card) return;
   card.hidden = !NATIVE || typeof NATIVE.stageUpdate !== "function";
   if (card.hidden) return;
-  document.getElementById("updVer").textContent = "نسخة " + APP_BUILD;
-  document.getElementById("updAdmin").hidden = !isAdmin();
+  var admin = isAdmin();
+  document.getElementById("updVer").textContent = myVer();
+  document.getElementById("updAdmin").hidden = !admin;
+  var cb = document.getElementById("updCheckBtn"); if (cb) cb.hidden = admin;
+  var st = document.getElementById("updState");
+  if (st && !st.getAttribute("data-live")) st.textContent = admin
+    ? "نسختك الآن " + myVer() + ". هاتفك يتحقق من رابط التحديثات وحده عند الفتح."
+    : "التحديثات التي يرسلها Kamal تصل وحدها عند فتح التطبيق. بياناتك تبقى كما هي.";
   var ub = document.getElementById("updUrl");
-  if (ub && !ub.value) ub.value = lsGet(UPD_URL_KEY) || "";
+  if (ub && !ub.value) ub.value = lsGet(UPD_URL_KEY) || UPD_DEFAULT_URL;
 }
 function pageFields(j) { return (j && j.fields) || {}; }
 function pageCheck(force) {
@@ -6327,25 +6337,33 @@ function pageCheck(force) {
   if (!force && Date.now() - lastPageCheck < 10 * 60000) return;
   lastPageCheck = Date.now(); pageBusy = true;
   var st = document.getElementById("updState");
-  if (force && st) st.textContent = "جارٍ البحث…";
+  if (force && st) updStateSay("جارٍ البحث…");
   fetch(syncDocUrlFor(syncCfg.code + "-page", "&mask.fieldPaths=build&mask.fieldPaths=by"), { cache: "no-store" })
     .then(function (r) { if (r.status === 404) return null; return syncReadJson(r); })
     .then(function (j) {
       var f = pageFields(j), b = f.build ? parseInt(f.build.integerValue || "0", 10) : 0, by = f.by ? f.by.stringValue : "Kamal";
-      if (!b || b <= APP_BUILD) { pageBusy = false; if (st) st.textContent = "عندك آخر نسخة (" + APP_BUILD + ")."; if (force) showToast("عندك آخر نسخة.", "var(--success)"); return; }
+      if (!b || b <= APP_BUILD) {
+        pageBusy = false;
+        // Kamal's phone runs a newer version than the family copy: send it on (it has started fine, see bootOk)
+        if (b < APP_BUILD && isAdmin()) { autoSendPage(); return; }
+        if (st) updStateSay("عندك آخر نسخة (" + myVer() + ").");
+        if (force) showToast("عندك آخر نسخة.", "var(--success)");
+        return;
+      }
       return fetch(syncDocUrlFor(syncCfg.code + "-page", "&mask.fieldPaths=html"), { cache: "no-store" }).then(syncReadJson).then(function (j2) {
         pageBusy = false;
         var html = pageFields(j2).html ? pageFields(j2).html.stringValue : "";
         var staged = 0; try { staged = NATIVE.stageUpdate(html); } catch (e) {}
         if (staged > APP_BUILD) {
-          if (st) st.textContent = "تحديث جديد جاهز (" + staged + ").";
-          document.getElementById("updPopTitle").textContent = "✨ تحديث جديد من " + by;
+          if (st) updStateSay("تحديث جديد جاهز.");
+          document.getElementById("updPopTitle").textContent = "تحديث جديد من " + by;
+          document.getElementById("updPopMsg").textContent = "نسخة جديدة من التطبيق وصلت. بياناتك تبقى كما هي.";
           document.getElementById("updPop").hidden = false;
           playSound("coin");
         } else if (force) showToast("تعذّر تجهيز التحديث. اطلب من Kamal إرساله مرة أخرى.", "var(--danger)");
       });
     })
-    .catch(function () { pageBusy = false; if (st) st.textContent = "تعذّر البحث عن تحديث (الإنترنت؟)."; if (force) showToast("تعذّر الاتصال. جرّب لاحقاً.", "var(--danger)"); });
+    .catch(function () { pageBusy = false; if (st) updStateSay("تعذّر البحث عن تحديث (الإنترنت؟)."); if (force) showToast("تعذّر الاتصال. جرّب لاحقاً.", "var(--danger)"); });
 }
 function applyPageNow() {
   document.getElementById("updPop").hidden = true;
@@ -6355,7 +6373,7 @@ function applyPageNow() {
 function buildOfPage(html) { var m = /APP_BUILD\s*=\s*(\d+)/.exec(html || ""); return m ? parseInt(m[1], 10) : 0; }
 function sendPage(html, b) {
   var body = JSON.stringify({ fields: { build: { integerValue: String(b) }, html: { stringValue: html }, by: { stringValue: personName(me()) }, at: { stringValue: getNowTimeStr() } } });
-  return fetch(syncDocUrlFor(syncCfg.code + "-page"), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: body }).then(syncReadJson);
+  return fetchT(syncDocUrlFor(syncCfg.code + "-page"), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: body }, 120000).then(syncReadJson);
 }
 function sendCurrentPage() {
   if (!isAdmin()) return;
@@ -6368,37 +6386,186 @@ function sendCurrentPage() {
     .catch(function () { showToast("تعذّر الإرسال. تأكد من الإنترنت.", "var(--danger)"); });
 }
 var UPD_URL_KEY = "COFFEE_BOOST_UPD_URL_V1";
+/* ==================== v14.6: UPDATES THAT JUST WORK ====================
+   Kamal's phone looks at his update link by itself (a tiny app.json first, the full page only when it is newer)
+   and offers the new version. The phone updates itself first; once the new version has started fine,
+   pageCheck() sees that the family copy is older and sends this version to ABD. A broken version is never sent. */
+var UPD_DEFAULT_URL = "https://kamouakka-cpu.github.io/card/app.html";
+var LINK_FULL_KEY = "COFFEE_BOOST_LINK_FULL_V1";
+var LINK_SMALL_EVERY = 10 * 60000, LINK_FULL_EVERY = 6 * 3600000;
+var lastLinkCheck = 0, linkBusy = false, updBusy = false, offeredBuild = 0;
+var autoSending = false, autoSentBuild = 0, nativeUpdWait = null;
+
+function myVer() { var el = document.getElementById("appVer"), m = el && /v\d+(?:\.\d+)*/.exec(el.textContent || ""); return m ? m[0] : String(APP_BUILD); }
+function verOfPage(html) { var m = /Coffee Boost Pro (v\d+(?:\.\d+)*)/.exec(html || ""); return m ? m[1] : ""; }
+function updLink() { var u = String(lsGet(UPD_URL_KEY) || "").trim(); return /^https:\/\//i.test(u) ? u : UPD_DEFAULT_URL; }
+function verUrlOf(u) { var m = /^(https:\/\/[^?#]+)\.html(?:[?#].*)?$/i.exec(u || ""); return m ? m[1] + ".json" : ""; }
+function bustUrl(u) { return u + (u.indexOf("?") < 0 ? "?" : "&") + "v=" + Date.now(); }
+
+/* fetch with a time limit (headers only: enough for uploads, whose answer comes after the body is sent) */
+function fetchT(url, opts, ms) {
+  opts = opts || {};
+  var ctl = typeof AbortController === "function" ? new AbortController() : null;
+  if (ctl) opts.signal = ctl.signal;
+  return new Promise(function (res, rej) {
+    var t = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} rej(new Error("timeout")); }, ms || 30000);
+    fetch(url, opts).then(function (r) { clearTimeout(t); res(r); }, function (e) { clearTimeout(t); rej(e); });
+  });
+}
+/* fetch a whole text file with a time limit that also covers the body */
+function fetchText(url, opts, ms) {
+  opts = opts || {};
+  var ctl = typeof AbortController === "function" ? new AbortController() : null;
+  if (ctl) opts.signal = ctl.signal;
+  return new Promise(function (res, rej) {
+    var over = false;
+    var t = setTimeout(function () { over = true; try { if (ctl) ctl.abort(); } catch (e) {} rej(new Error("timeout")); }, ms || 30000);
+    fetch(url, opts)
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+      .then(function (txt) { if (over) return; clearTimeout(t); res(txt); }, function (e) { if (over) return; clearTimeout(t); rej(e); });
+  });
+}
+/* the phone downloads the page itself (no browser rules in the way); answers through window.onNativeUpdate */
+window.onNativeUpdate = function (r) { var cb = nativeUpdWait; nativeUpdWait = null; if (cb) cb(r || {}); };
+function nativeCheck(url) {
+  return new Promise(function (res) {
+    if (!NATIVE || typeof NATIVE.checkUpdate !== "function") { res({ state: "nonative" }); return; }
+    var t = 0, cb = function (r) { clearTimeout(t); res(r || {}); };
+    t = setTimeout(function () { if (nativeUpdWait === cb) nativeUpdWait = null; res({ state: "error" }); }, 75000);
+    nativeUpdWait = cb;
+    try { NATIVE.checkUpdate(url, APP_BUILD); } catch (e) { clearTimeout(t); nativeUpdWait = null; res({ state: "error" }); }
+  });
+}
+
+function updSay(txt, kind) {
+  var el = document.getElementById("updSay"); if (!el) return;
+  el.hidden = !txt; el.textContent = txt || "";
+  el.className = "upd-say" + (kind ? " " + kind : "");
+}
+function updBtn(busy) {
+  var b = document.getElementById("updUrlBtn"); if (!b) return;
+  b.disabled = !!busy; b.textContent = busy ? "⏳ جارٍ التحميل…" : "⬇️ حمّل وحدّث";
+}
+
+/* the page is staged on the phone: switch to it. Kamal's new version sends itself to ABD once it has started. */
+function goUpdate(b, v, label) {
+  logAction("تحديث التطبيق إلى " + (v || "النسخة " + b) + (label ? " (" + label + ")" : ""));
+  saveState();
+  var toAbd = isAdmin() && syncEnabled();
+  updSay("✅ التحديث " + (v ? v + " " : "") + "جاهز. يتحدث تطبيقك الآن…" + (toAbd ? " وبعدها يصل لـ ABD وحده." : ""), "ok");
+  showToast("✅ يتحدث تطبيقك الآن…", "var(--success)");
+  setTimeout(function () { try { NATIVE.applyUpdate(); } catch (e) {} }, 1600);
+}
 
 /* نفس مسار التحديث، ولكن بلا منتقي الملفات: بعض الهواتف تقتل التطبيق وهو مفتوح. */
 function applyUpdateHtml(html, label) {
-  var b = buildOfPage(html);
-  if (html.indexOf("COFFEE_BOOST_APP_STATE_V6") < 0 || !b) { showToast("هذا الملف ليس تحديثاً لـ Coffee Boost.", "var(--danger)"); return; }
-  if (b <= APP_BUILD) { showToast("هذا الملف ليس أحدث من نسختك (" + APP_BUILD + ").", "var(--danger)"); return; }
+  html = String(html || "");
+  var b = buildOfPage(html), v = verOfPage(html);
+  if (html.indexOf("COFFEE_BOOST_APP_STATE_V6") < 0 || !b) {
+    updSay("❌ هذا الملف ليس تحديثاً لـ Coffee Boost.", "bad");
+    showToast("هذا الملف ليس تحديثاً لـ Coffee Boost.", "var(--danger)"); return;
+  }
+  if (b <= APP_BUILD) {
+    updSay("✔ عندك آخر نسخة (" + myVer() + "). هذا الملف ليس أحدث من نسختك.", "ok");
+    showToast("هذا الملف ليس أحدث من نسختك (" + myVer() + ").", "var(--accent)"); return;
+  }
   var staged = 0; try { staged = NATIVE.stageUpdate(html); } catch (e) {}
-  if (!staged) { showToast("الملف ناقص أو تالف.", "var(--danger)"); return; }
-  var done = function (sent) {
-    logAction("تحديث التطبيق إلى النسخة " + b + (label ? " (" + label + ")" : "") + (sent ? " وإرساله" : ""));
-    showToast(sent ? "أُرسل التحديث لـ ABD. يتحدث تطبيقك الآن…" : "تعذّر الإرسال الآن، سيتحدث تطبيقك. أرسله لاحقاً بزر «أرسل نسخة هاتفي».", sent ? "var(--success)" : "var(--accent)");
-    saveState();
-    setTimeout(function () { try { NATIVE.applyUpdate(); } catch (e) {} }, 1600);
-  };
-  if (syncEnabled()) sendPage(html, b).then(function () { done(true); }, function () { done(false); }); else done(false);
+  if (!staged) {
+    updSay("❌ تعذّر تجهيز التحديث في الهاتف. أعد المحاولة.", "bad");
+    showToast("الملف ناقص أو تالف.", "var(--danger)"); return;
+  }
+  goUpdate(staged, v, label);
 }
 
 function updateFromUrl() {
-  if (!isAdmin()) return;
+  if (!isAdmin() || updBusy) return;
   var box = document.getElementById("updUrl");
-  var url = (box.value || "").trim();
-  if (!/^https:\/\//i.test(url)) { showToast("الصق رابطاً يبدأ بـ https://", "var(--danger)"); return; }
-  if (url.indexOf("github.com") !== -1 && url.indexOf("/blob/") !== -1) {
-    url = url.replace("github.com", "raw.githubusercontent.com").replace("/blob/", "/");
-    box.value = url;
+  var url = ((box && box.value) || "").trim() || UPD_DEFAULT_URL;
+  if (!/^https:\/\//i.test(url)) {
+    updSay("❌ الصق رابطاً يبدأ بـ https://", "bad");
+    showToast("الصق رابطاً يبدأ بـ https://", "var(--danger)"); return;
   }
+  if (url.indexOf("github.com") !== -1 && url.indexOf("/blob/") !== -1) url = url.replace("github.com", "raw.githubusercontent.com").replace("/blob/", "/");
+  if (box) box.value = url;
+  updBusy = true; updBtn(true);
+  updSay("⏳ جارٍ تحميل التحديث…");
   showToast("جارٍ التحميل…", "var(--accent)");
-  fetch(url, { cache: "no-store" })
-    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
-    .then(function (html) { lsSet(UPD_URL_KEY, url); applyUpdateHtml(html, "رابط"); })
-    .catch(function (e) { showToast("تعذّر التحميل: " + ((e && e.message) || "تحقق من الرابط والإنترنت"), "var(--danger)"); });
+  // ?v=… so the site's cache never hands back the previous copy
+  fetchText(bustUrl(url), { cache: "no-store" }, 45000).then(function (html) {
+    updBusy = false; updBtn(false);
+    lsSet(UPD_URL_KEY, url);
+    applyUpdateHtml(html, "رابط");
+  }, function (err) {
+    var why = (err && err.message) || "";
+    updSay("⏳ جارٍ التحميل بطريقة ثانية…");
+    nativeCheck(url).then(function (r) {
+      updBusy = false; updBtn(false);
+      if (r.state === "ready" && r.build > APP_BUILD) { lsSet(UPD_URL_KEY, url); goUpdate(r.build, "", "رابط"); return; }
+      if (r.state === "none") {
+        lsSet(UPD_URL_KEY, url);
+        updSay("✔ عندك آخر نسخة (" + myVer() + "). هذا الرابط ليس أحدث من نسختك.", "ok");
+        showToast("هذا الرابط ليس أحدث من نسختك (" + myVer() + ").", "var(--accent)"); return;
+      }
+      updSay("❌ تعذّر التحميل. تأكد من الإنترنت ومن الرابط، ثم أعد المحاولة." + (why ? " (" + why + ")" : ""), "bad");
+      showToast("تعذّر التحميل: " + (why || "تحقق من الرابط والإنترنت"), "var(--danger)");
+    });
+  });
+}
+
+/* Kamal only: is there a newer version at the update link? (small app.json first, every 10 minutes at most;
+   if that file can't be read, the full page, every 6 hours at most) */
+function readBuildJson(t) { var j = JSON.parse(t), b = parseInt(j && j.build, 10); if (!(b > 0)) throw new Error("bad json"); return b; }
+function linkCheck() {
+  if (!NATIVE || typeof NATIVE.stageUpdate !== "function" || !isAdmin() || linkBusy || updBusy) return;
+  if (Date.now() - lastLinkCheck < LINK_SMALL_EVERY) return;
+  lastLinkCheck = Date.now(); linkBusy = true;
+  var url = updLink(), vu = verUrlOf(url);
+  (vu ? fetchText(bustUrl(vu), { cache: "no-store" }, 20000).then(readBuildJson) : Promise.reject(new Error("no json")))
+    .then(function (b) { return b > APP_BUILD ? linkFull(url) : null; }, function () {
+      var last = +(lsGet(LINK_FULL_KEY) || 0), now = Date.now();
+      if (now - last < LINK_FULL_EVERY && now >= last) return null;
+      lsSet(LINK_FULL_KEY, String(now));
+      return linkFull(url);
+    })
+    .then(function () { linkBusy = false; }, function () { linkBusy = false; });
+}
+function linkFull(url) {
+  return fetchText(bustUrl(url), { cache: "no-store" }, 60000).then(function (html) {
+    var b = buildOfPage(html);
+    if (html.indexOf("COFFEE_BOOST_APP_STATE_V6") < 0 || b <= APP_BUILD) return;
+    var staged = 0; try { staged = NATIVE.stageUpdate(html); } catch (e) {}
+    if (staged > APP_BUILD) offerUpdate(staged, verOfPage(html));
+  }, function () {
+    return nativeCheck(url).then(function (r) { if (r.state === "ready" && r.build > APP_BUILD) offerUpdate(r.build, ""); });
+  });
+}
+function offerUpdate(b, v) {
+  updStateSay("✨ تحديث جديد جاهز" + (v ? " (" + v + ")" : "") + ". اضغط «حدّث الآن».");
+  if (offeredBuild === b) return;   // already offered in this session: it switches on by itself at the next start
+  offeredBuild = b;
+  document.getElementById("updPopTitle").textContent = "تحديث جديد" + (v ? " " + v : "");
+  document.getElementById("updPopMsg").textContent = "نسخة جديدة وصلت من رابط التحديثات. بياناتك تبقى كما هي، وبعد التحديث تصل لـ ABD وحدها.";
+  document.getElementById("updPop").hidden = false;
+  try { playSound("coin"); } catch (e) {}
+}
+
+/* Kamal's phone, after a version has started fine: the family copy is older, so send this one on */
+function autoSendPage() {
+  if (autoSending || autoSentBuild === APP_BUILD || !syncEnabled() || !isAdmin()) return;
+  var html = ""; try { html = NATIVE.currentHtml(); } catch (e) {}
+  if (buildOfPage(html) !== APP_BUILD) return;
+  autoSending = true;
+  updStateSay("⏳ جارٍ إرسال نسختك (" + myVer() + ") لـ ABD…");
+  sendPage(html, APP_BUILD).then(function () {
+    autoSending = false; autoSentBuild = APP_BUILD;
+    logAction("أُرسل التحديث " + myVer() + " لـ ABD تلقائياً");
+    saveState();
+    updStateSay("✅ أُرسلت نسختك (" + myVer() + ") لـ ABD. تصله عند فتح التطبيق.");
+    showToast("📤 أُرسل التحديث " + myVer() + " لهاتف ABD.", "var(--success)");
+  }, function () {
+    autoSending = false;
+    updStateSay("تعذّر إرسال نسختك لـ ABD الآن. سيعيد الهاتف المحاولة وحده.");
+  });
 }
 
 function updateFromFile(ev) {
@@ -6485,7 +6652,7 @@ function remTest() {
   try { NATIVE.testIn(10, "تجربة: قسط العربة", "هكذا يصلك التذكير حتى والتطبيق مغلق."); } catch (e) {}
   showToast("اخرج من التطبيق الآن، سيصلك إشعار تجريبي بعد 10 ثوانٍ.", "var(--accent)");
 }
-window.onNativeResume = function() { if (typeof appState !== "undefined") { renderReminders(); scheduleNativeSync(); setTimeout(function () { pageCheck(false); }, 1500); } try { collectNativePick(); } catch (e) {} };
+window.onNativeResume = function() { if (typeof appState !== "undefined") { renderReminders(); scheduleNativeSync(); setTimeout(function () { pageCheck(false); }, 1500); setTimeout(linkCheck, 4000); } try { collectNativePick(); } catch (e) {} };
 function nativeSaveBlob(blob, fname, share) {
   var fr = new FileReader();
   fr.onload = function() {
@@ -7617,7 +7784,7 @@ function renderAll() {
   setTimeout(maybeShowDailyBoost, 700);
 }
 // the page started fine: tell the phone to keep this version, then look for a newer one
-setTimeout(function () { try { if (NATIVE && NATIVE.bootOk) NATIVE.bootOk(); } catch (e) {} pageCheck(false); }, 4000);
+setTimeout(function () { try { if (NATIVE && NATIVE.bootOk) NATIVE.bootOk(); } catch (e) {} pageCheck(false); setTimeout(linkCheck, 2500); }, 4000);
 
 window.onload = function() {
   loadState();
