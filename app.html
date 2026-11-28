@@ -2011,7 +2011,7 @@ service cloud.firestore {
         <p class="hint">أرسل هذا الرمز للهاتف الثاني (مثلاً على WhatsApp) والصقه هناك في «ربط هاتف ثانٍ». لا تشاركه مع أحد آخر: من يملكه يستطيع رؤية وتعديل بياناتكم.</p>
         <button type="button" class="btn btn-outline btn-sm admin-only" style="width:100%; margin-top:10px;" onclick="restoreArchiveFromCloud()">استرجاع أرشيف الأسابيع من السحابة</button>
         <div class="grid-2 admin-only" style="margin-top:10px;">
-          <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="restoreSyncConflictBackup()">استرجاع نسختي قبل آخر تعارض</button>
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="restoreSyncConflictBackup()">🛟 استرجاع العمليات الضائعة</button>
           <button type="button" class="btn btn-danger btn-sm" style="width:100%;" onclick="syncDisconnect()">إيقاف المزامنة في هذا الهاتف</button>
         </div>
       </div>
@@ -2184,7 +2184,7 @@ service cloud.firestore {
 </div>
 
 <footer class="footer-bar">
-  <span id="appVer">Coffee Boost Pro v14.6</span>
+  <span id="appVer">Coffee Boost Pro v14.7</span>
   <span id="lastSavedLabel">آخر حفظ تلقائي: الآن</span>
 </footer>
 
@@ -4737,6 +4737,127 @@ function onSyncBadgeClick() {
   if (syncEnabled()) syncNowManual();
 }
 
+/* ==================== v14.7: دمج بدل الاستبدال ====================
+   When both phones changed the data (e.g. one was offline), the two versions are merged instead of
+   throwing this phone's work away. "base" is the copy both phones last agreed on (saved after every
+   successful sync), so the merge knows what each side added, changed or deleted:
+   - lists of things with an id (sales, purchases, transactions, customers…): both sides' new items are kept,
+     deletions are respected;
+   - numbers changed on both sides (stock left, cash box, stamps…): both changes are added up
+     (base 40, here sold 12 → 28, there sold 5 → 35, merged 23);
+   - other values changed on both sides: this phone's value wins. */
+var SYNC_BASE_KEY = "COFFEE_BOOST_SYNC_BASE_V1";
+function syncSaveBase(str) { try { localStorage.setItem(SYNC_BASE_KEY, str); } catch (e) { lsDel(SYNC_BASE_KEY); } }
+function syncLoadBase() { try { var r = lsGet(SYNC_BASE_KEY); return r ? JSON.parse(r) : undefined; } catch (e) { return undefined; } }
+function mjEq(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+function mIsObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
+function mRound(x) { return Math.round(x * 1e6) / 1e6; }
+function mArrKeys(arr, keyed) {
+  var seen = {};
+  return arr.map(function (x) {
+    if (keyed) return "id:" + x.id;
+    var k = JSON.stringify(x); seen[k] = (seen[k] || 0) + 1; return k + "#" + seen[k];
+  });
+}
+function mergeArr3(base, loc, rem) {
+  var all = loc.concat(rem, base || []);
+  var keyed = all.length > 0 && all.every(function (x) { return mIsObj(x) && x.id !== undefined && x.id !== null && x.id !== ""; });
+  var kL = mArrKeys(loc, keyed), kR = mArrKeys(rem, keyed), kB = base ? mArrKeys(base, keyed) : [];
+  var mL = {}, mR = {}, mB = {};
+  kL.forEach(function (k, i) { mL[k] = loc[i]; });
+  kR.forEach(function (k, i) { mR[k] = rem[i]; });
+  kB.forEach(function (k, i) { mB[k] = base[i]; });
+  var hasB = !!base;
+  function keep(k) {   // returns [keep?, value]
+    var inL = k in mL, inR = k in mR, inB = hasB && (k in mB);
+    if (inL && inR) return [true, keyed ? merge3(inB ? mB[k] : undefined, mL[k], mR[k]) : mL[k]];
+    if (inL) return [!(inB && mjEq(mB[k], mL[k])), mL[k]];   // deleted there and untouched here → gone
+    return [!(inB && mjEq(mB[k], mR[k])), mR[k]];             // deleted here and untouched there → gone
+  }
+  var outKeys = [], outVals = {};
+  kR.forEach(function (k) { var r = keep(k); if (r[0]) { outKeys.push(k); outVals[k] = r[1]; } });
+  // this phone's own items go right after the item they followed here (works for lists that grow at either end)
+  var lastPos = -1;
+  kL.forEach(function (k) {
+    var at = outKeys.indexOf(k);
+    if (at !== -1) { lastPos = at; return; }
+    if (k in mR) return;
+    var r = keep(k); if (!r[0]) return;
+    outKeys.splice(lastPos + 1, 0, k); outVals[k] = r[1]; lastPos = lastPos + 1;
+  });
+  return outKeys.map(function (k) { return outVals[k]; });
+}
+function merge3(base, loc, rem) {
+  if (mjEq(loc, rem)) return loc;
+  if (base !== undefined && mjEq(loc, base)) return rem;
+  if (base !== undefined && mjEq(rem, base)) return loc;
+  if (typeof loc === "number" && typeof rem === "number") return typeof base === "number" ? mRound(rem + (loc - base)) : loc;
+  if (Array.isArray(loc) && Array.isArray(rem)) return mergeArr3(Array.isArray(base) ? base : undefined, loc, rem);
+  if (mIsObj(loc) && mIsObj(rem)) {
+    var b = mIsObj(base) ? base : undefined, out = {}, k;
+    var keys = Object.keys(loc).concat(Object.keys(rem).filter(function (x) { return !(x in loc); }));
+    for (var i = 0; i < keys.length; i++) {
+      k = keys[i];
+      var inL = k in loc, inR = k in rem, inB = !!b && (k in b);
+      if (inL && inR) out[k] = merge3(inB ? b[k] : undefined, loc[k], rem[k]);
+      else if (inL) { if (!(inB && mjEq(b[k], loc[k]))) out[k] = loc[k]; }
+      else { if (!(inB && mjEq(b[k], rem[k]))) out[k] = rem[k]; }
+    }
+    return out;
+  }
+  return loc;   // same value changed differently on both phones: this phone's wins
+}
+function syncMergeStates(base, loc, rem) {
+  var m = merge3(base, JSON.parse(JSON.stringify(loc)), JSON.parse(JSON.stringify(rem)));
+  if (!m || !m.settings || !m.inventory || !m.currentWeek) throw new Error("merge failed");
+  return m;
+}
+
+/* bring back what a phone lost before v14.7 (kept in the conflict copy). There is no common base for it,
+   so: union of lists, the current values win, and stock / cash box / stamps are corrected for every
+   sale, purchase and money movement that only the old copy has. */
+function recoverMerge(cur, bak) {
+  var out = merge3(undefined, JSON.parse(JSON.stringify(cur)), JSON.parse(JSON.stringify(bak)));
+  var sameWeek = cur.currentWeek && bak.currentWeek && cur.currentWeek.startDate === bak.currentWeek.startDate;
+  var n = { sales: 0, buys: 0, tx: 0, cust: 0 };
+  if (!sameWeek) {   // the week was closed since: keep this week as it is, bring back only the log and loyalty cards
+    out.currentWeek = cur.currentWeek; out.inventory = cur.inventory; out.history = cur.history;
+  } else {
+    var w = out.currentWeek;
+    var curTx = {}; (cur.currentWeek.transactions || []).forEach(function (t) { curTx[t.id] = 1; });
+    (bak.currentWeek.transactions || []).forEach(function (t) {
+      if (curTx[t.id]) return; n.tx++;
+      if (t.type === "personal" || t.type === "expense" || t.type === "loanPay") w.cashBox = mRound(num(w.cashBox) - num(t.amount));
+      else if (t.type === "deposit") w.cashBox = mRound(num(w.cashBox) + num(t.amount));
+    });
+    var curInv = {}; (cur.inventory || []).forEach(function (it) { curInv[it.id] = it; });
+    (bak.inventory || []).forEach(function (bi) {
+      var ci = curInv[bi.id], oi = null;
+      for (var i = 0; i < out.inventory.length; i++) if (out.inventory[i].id === bi.id) { oi = out.inventory[i]; break; }
+      if (!ci || !oi) return;   // an item only the old copy had comes back as it was
+      var seenS = {}; (ci.salesLogs || []).forEach(function (s) { seenS[s.id] = 1; });
+      (bi.salesLogs || []).forEach(function (s) { if (seenS[s.id]) return; n.sales++; oi.rem = mRound(Math.max(0, num(oi.rem) - num(s.qty))); });
+      var seenA = {}; (ci.addLogs || []).forEach(function (a) { seenA[a.id] = 1; });
+      (bi.addLogs || []).forEach(function (a) {
+        if (seenA[a.id]) return; n.buys++;
+        oi.rem = mRound(num(oi.rem) + num(a.qty));
+        if (a.source === "cash" && !oi.isSeparate) w.cashBox = mRound(num(w.cashBox) - num(a.totalCost));
+      });
+      if (typeof recalcItemAddTotal === "function") { try { recalcItemAddTotal(oi); } catch (e) {} }
+    });
+  }
+  // loyalty cards: the copy with more visits knows more
+  var bc = {}; (bak.customers || []).forEach(function (c) { bc[c.id] = c; });
+  (out.customers || []).forEach(function (c, i) {
+    var b = bc[c.id]; if (!b || num(b.visits) <= num(c.visits)) return;
+    var cc = (cur.customers || []).filter(function (x) { return x.id === c.id; })[0];
+    if (!cc) return;
+    n.cust++;
+    out.customers[i] = Object.assign({}, c, { stamps: b.stamps, visits: b.visits, free: b.free, last: b.last, freeWeek: b.freeWeek, freeWeekKey: b.freeWeekKey });
+  });
+  return { state: out, n: n, sameWeek: sameWeek };
+}
+
 function syncMarkDirty() {
   syncLocalVersion++;
   if (!syncEnabled()) return;
@@ -4775,6 +4896,7 @@ function syncPushNow() {
       syncBusy = false;
       syncMeta.updateTime = j.updateTime;
       syncMeta.lastOk = getNowTimeStr();
+      syncSaveBase(payload);   // what both phones now agree on
       if (syncLocalVersion === sentVersion) syncMeta.dirty = false;
       saveSyncMeta();
       setSyncStatus("ok");
@@ -4798,10 +4920,12 @@ function applyRemoteState(rem) {
   syncMeta.dirty = false;
   syncMeta.lastOk = getNowTimeStr();
   saveSyncMeta();
+  syncSaveBase(rem.data);
   renderAll();
   setSyncStatus("ok");
 }
 
+var SYNC_PREMERGE_KEY = "COFFEE_BOOST_SYNC_PREMERGE_V1";
 function syncResolveConflict() {
   syncBusy = true;
   return syncFetchRemote().then(function(rem) {
@@ -4811,11 +4935,25 @@ function syncResolveConflict() {
       saveSyncMeta();
       return syncPushNow();
     }
-    lsSet(SYNC_CONFLICT_KEY, JSON.stringify(appState));
-    applyRemoteState(rem);
-    showToast("سجّل الهاتف الآخر عمليات في نفس الوقت، فتم تحميل نسخته. آخر ما سجلته هنا لم يُحفظ: أعد تسجيله. نسختك محفوظة في الضبط.", "var(--danger)");
+    var remState = JSON.parse(rem.data);
+    if (!remState || !remState.settings || !remState.inventory) throw new Error("بيانات السحابة غير صالحة");
+    lsSet(SYNC_PREMERGE_KEY, JSON.stringify(appState));   // safety copy (the older conflict copy stays untouched)
+    var merged = syncMergeStates(syncLoadBase(), appState, remState);
+    appState = merged;
+    normalizeState();
+    writeLocalState();
+    syncMeta.updateTime = rem.updateTime;
+    syncSaveBase(rem.data);
+    syncMeta.dirty = true;
+    syncLocalVersion++;
+    saveSyncMeta();
+    renderAll();
+    logAction("دمج عمليات الهاتفين بعد المزامنة");
+    showToast("✔ تجمعات العمليات ديالك مع ديال الهاتف الآخر. ماضاع والو.", "var(--success)");
+    return syncPushNow();
   }).catch(function(e) {
     syncBusy = false;
+    // nothing is replaced: this phone keeps its data and tries again later
     setSyncStatus(syncIsOfflineError(e) ? "offline" : "error", e && e.message);
   });
 }
@@ -4829,8 +4967,10 @@ function syncPull(quiet) {
   if (!syncEnabled() || syncBusy) return Promise.resolve();
   if (syncMeta.dirty) return syncPushNow();
   syncBusy = true;
+  var v0 = syncLocalVersion;
   return syncFetchRemote().then(function(rem) {
     syncBusy = false;
+    if (syncLocalVersion !== v0 || syncMeta.dirty) return syncPushNow();   // something was entered meanwhile: send it (merges if needed)
     if (!rem) {
       // nothing in the cloud (first run or deleted): upload this phone's data
       syncMeta.updateTime = null;
@@ -4968,14 +5108,19 @@ function syncDisconnect() {
 function restoreSyncConflictBackup() {
   var raw = lsGet(SYNC_CONFLICT_KEY);
   if (!raw) { showToast("لا توجد نسخة محفوظة من تعارض سابق.", "var(--accent)"); return; }
-  if (!confirm("سترجع نسختك القديمة وتُرفع للهاتف الآخر، وأي عمليات سجلها بعدها ستضيع. متابعة؟")) return;
+  if (!confirm("نرجّعو العمليات اللي كانت فهاد الهاتف وضاعت (مبيعات، شراء، مصاريف، كارت الوفاء) ونزيدوها على البيانات الحالية. من بعد راجع الأرقام: إلا كنتي عاودتي سجلتي شي حاجة بيدك، غادي تبان مرتين. نكملو؟")) return;
   try {
-    var parsed = JSON.parse(raw);
-    appState = parsed;
+    var bak = JSON.parse(raw);
+    if (!bak || !bak.inventory || !bak.currentWeek) throw new Error("bad");
+    lsSet(SYNC_PREMERGE_KEY, JSON.stringify(appState));
+    var r = recoverMerge(appState, bak);
+    appState = r.state;
     normalizeState();
+    var msg = "رجعو: " + r.n.sales + " بيع، " + r.n.buys + " شراء، " + r.n.tx + " عملية فلوس، " + r.n.cust + " كارت وفاء";
+    logAction("استرجاع العمليات الضائعة — " + msg);
     saveState();
     renderAll();
-    showToast("تم استرجاع نسختك.", "var(--success)");
+    showToast(msg + (r.sameWeek ? "" : " (الأسبوع تسدّ من بعد: رجعو غير السجل والكروت)"), "var(--success)");
   } catch (e) { showToast("تعذر الاسترجاع.", "var(--danger)"); }
 }
 
@@ -6312,7 +6457,7 @@ var NATIVE = (function() { try { return window.BarakaNative && window.BarakaNati
 /* ==================== APP UPDATES THROUGH THE FAMILY SYNC ====================
    Kamal picks a new page file (or sends the one he runs); it goes to Firestore as <code>-page,
    and every phone with the same sync code downloads it, keeps it waiting, and switches with one tap. */
-var APP_BUILD = 1327; // raise with every new version of this file
+var APP_BUILD = 1328; // raise with every new version of this file
 var lastPageCheck = 0, pageBusy = false;
 function updStateSay(txt) { var st = document.getElementById("updState"); if (st) { st.textContent = txt; st.setAttribute("data-live", "1"); } }
 function renderUpdCard() {
