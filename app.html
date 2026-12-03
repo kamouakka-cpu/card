@@ -2184,7 +2184,7 @@ service cloud.firestore {
 </div>
 
 <footer class="footer-bar">
-  <span id="appVer">Coffee Boost Pro v14.7</span>
+  <span id="appVer">Coffee Boost Pro v14.8</span>
   <span id="lastSavedLabel">آخر حفظ تلقائي: الآن</span>
 </footer>
 
@@ -2387,7 +2387,11 @@ function normalizeState() {
 
 /* سلع تُضاف مرة واحدة للجميع مع التحديث. الكمية تبقى 0 حتى تجردها بنفسك. */
 var SEED_ITEMS = [
-  { key: "kaab_ghzal_1", cat: "حلويات", name: "كعب غزال", unit: "حبة", buy: 1.66, sell: 2.5, min: 10 }
+  { key: "kaab_ghzal_1", cat: "حلويات", name: "كعب غزال", unit: "حبة", buy: 1.66, sell: 2.5, min: 10 },
+  // فاتورة 03/12/2026: 82 كيس بـ 72 د، 100 حبة بـ 81 د، 60 حبة بـ 50 د
+  { key: "pipas_ketchup_1", cat: "حلويات", name: "Pipas Ketchup", unit: "كيس", buy: 0.878, sell: 2, min: 15 },
+  { key: "tonik_1", cat: "حلويات", name: "Tonik", unit: "حبة", buy: 0.81, sell: 1.5, min: 20 },
+  { key: "momo_1", cat: "حلويات", name: "Momo", unit: "حبة", buy: 0.833, sell: 1.5, min: 15 }
 ];
 function seedNewItems() {
   if (!Array.isArray(appState.inventory)) return;
@@ -2718,7 +2722,7 @@ function setEatMode(m) { eatMode = m === "loss" ? "loss" : "eat"; eatCounts = {}
 var ICON_RULES = [
   ["🍰", ["cake", "tarte", "tort", "كيك", "تورت", "حلوى الكيك", "قشطوطة", "trilece", "happiness"]],
   ["🧁", ["madeleine", "مادلين", "cupcake", "muffin", "مافن", "merendina", "مرندينا", "kinder", "كيندر"]],
-  ["🍪", ["cookie", "كوكيز", "كوكي", "biscuit", "بسكوي", "بسكويت", "oreo", "أوريو", "gaufr", "غوفر", "petit beurre"]],
+  ["🍪", ["cookie", "كوكيز", "كوكي", "biscuit", "بسكوي", "بسكويت", "oreo", "أوريو", "gaufr", "غوفر", "petit beurre", "wafer", "tonik", "طونيك", "momo", "مومو"]],
   ["🍩", ["donut", "doughnut", "دونات", "دونيت", "beignet"]],
   ["🍫", ["chocolat", "chocolate", "شوكولا", "شكلاط", "snickers", "twix", "kitkat", "kit kat", "bounty", "mars", "galak", "nutella", "نوتيلا"]],
   ["🍭", ["مصاص", "lollipop", "sucette", "chupa"]],
@@ -6457,7 +6461,7 @@ var NATIVE = (function() { try { return window.BarakaNative && window.BarakaNati
 /* ==================== APP UPDATES THROUGH THE FAMILY SYNC ====================
    Kamal picks a new page file (or sends the one he runs); it goes to Firestore as <code>-page,
    and every phone with the same sync code downloads it, keeps it waiting, and switches with one tap. */
-var APP_BUILD = 1328; // raise with every new version of this file
+var APP_BUILD = 1329; // raise with every new version of this file
 var lastPageCheck = 0, pageBusy = false;
 function updStateSay(txt) { var st = document.getElementById("updState"); if (st) { st.textContent = txt; st.setAttribute("data-live", "1"); } }
 function renderUpdCard() {
