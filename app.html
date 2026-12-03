@@ -2184,7 +2184,7 @@ service cloud.firestore {
 </div>
 
 <footer class="footer-bar">
-  <span id="appVer">Coffee Boost Pro v14.8</span>
+  <span id="appVer">Coffee Boost Pro v14.9</span>
   <span id="lastSavedLabel">آخر حفظ تلقائي: الآن</span>
 </footer>
 
@@ -2281,6 +2281,22 @@ function pad2(n) { return String(n).padStart(2, "0"); }
 function localYmd(d) {
   d = d || new Date();
   return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+}
+
+/* "2026-12-03 22:53" → "اليوم 22:53" / "البارحة 09:47" / "قبل يومين 22:34" / "قبل 3 أيام · الإثنين 10:05";
+   older than a week keeps the full date */
+var AR_DAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+function relTime(str) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{1,2}:\d{2}))?/.exec(String(str || ""));
+  if (!m) return String(str || "");
+  var day = new Date(+m[1], +m[2] - 1, +m[3]), now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var diff = Math.round((today - day) / 86400000), hm = m[4] ? " " + m[4] : "";
+  if (diff < 0 || diff > 6) return String(str);
+  if (diff === 0) return "اليوم" + hm;
+  if (diff === 1) return "البارحة" + hm;
+  if (diff === 2) return "قبل يومين · " + AR_DAYS[day.getDay()] + hm;
+  return "قبل " + diff + " أيام · " + AR_DAYS[day.getDay()] + hm;
 }
 
 function getNowTimeStr() {
@@ -3199,7 +3215,7 @@ function renderLedger() {
         : (t2.type === "expense" ? '<span class="badge badge-amber">مصروف تشغيل</span>' : '<span class="badge badge-green">إيداع</span>');
       html += '<li class="tx-item">' +
         '<div><strong>' + fmt(t2.amount) + ' د</strong> - ' + escapeHtml(pName) + ' ' + typeBadge +
-        '<div style="font-size:12px; color:var(--text-muted);">' + escapeHtml(t2.reason || "بدون بيان") + ' | ' + escapeHtml(t2.time || "") + '</div></div>' +
+        '<div style="font-size:12px; color:var(--text-muted);">' + escapeHtml(t2.reason || "بدون بيان") + ' | ' + escapeHtml(relTime(t2.time)) + '</div></div>' +
         '<button type="button" class="btn btn-danger btn-sm" onclick="deleteTransaction(\'' + t2.id + '\')">حذف</button></li>';
     } else {
       var lg = en.data;
@@ -3732,7 +3748,7 @@ function renderInventoryTab() {
         var srcBadge = logEntry.source === "external" ? '<span class="badge badge-amber">مال خارجي</span>' : '<span class="badge badge-green">من الصندوق</span>';
         itemLogsHtml += '<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border); font-size:13px;">' +
           '<div><strong>+' + fmt(logEntry.qty) + ' ' + u + '</strong> (' + fmt(logEntry.totalCost) + ' د) ' + srcBadge +
-          '<div style="color:var(--text-muted); font-size:12px;">' + escapeHtml(logEntry.time) + '</div></div>' +
+          '<div style="color:var(--text-muted); font-size:12px;">' + escapeHtml(relTime(logEntry.time)) + '</div></div>' +
           '<button type="button" class="btn btn-danger btn-sm" onclick="deleteRestockLog(\'' + item.id + '\', \'' + logEntry.id + '\')">حذف</button></div>';
       }
 
@@ -3744,7 +3760,7 @@ function renderInventoryTab() {
           : 'بيع <strong>' + fmt(sEntry.qty) + ' ' + u + '</strong> | مدخول: ' + fmt(sEntry.rev) + ' د | رأس مال: ' + fmt(sEntry.cost) + ' د | <strong class="text-green">ربح: +' + fmt(sEntry.profit) + ' د</strong>';
         itemSalesLogsHtml += '<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border); font-size:12px;">' +
           '<div>' + sLineTxt +
-          '<div style="color:var(--text-muted);">' + escapeHtml(sEntry.time) + ' (من ' + fmt(sEntry.prevLive) + ' إلى ' + fmt(sEntry.newLive) + ')</div></div>' +
+          '<div style="color:var(--text-muted);">' + escapeHtml(relTime(sEntry.time)) + ' (من ' + fmt(sEntry.prevLive) + ' إلى ' + fmt(sEntry.newLive) + ')</div></div>' +
           '<button type="button" class="btn btn-outline btn-sm" onclick="deleteSaleLog(\'' + item.id + '\', \'' + sEntry.id + '\')">تراجع</button></div>';
       }
 
@@ -3936,7 +3952,7 @@ function renderInventoryTab() {
       var sEnt = allSalesLogs[sIdx];
       gsHtml += '<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border);">' +
         '<div><strong>' + escapeHtml(sEnt.itemName) + '</strong>: ' + fmt(sEnt.log.qty) + ' ' + sEnt.unit + ' | <strong class="text-green">ربح: +' + fmt(sEnt.log.profit) + ' د</strong>' +
-        '<div style="font-size:11px; color:var(--text-muted);">' + escapeHtml(sEnt.log.time) + '</div></div>' +
+        '<div style="font-size:11px; color:var(--text-muted);">' + escapeHtml(relTime(sEnt.log.time)) + '</div></div>' +
         '<button type="button" class="btn btn-outline btn-sm" onclick="deleteSaleLog(\'' + sEnt.itemId + '\', \'' + sEnt.log.id + '\')">تراجع</button></div>';
     }
     gSalesContainer.innerHTML = gsHtml;
@@ -3952,7 +3968,7 @@ function renderInventoryTab() {
       var sBadge2 = entry.log.source === "external" ? '<span class="badge badge-amber">مال خارجي</span>' : '<span class="badge badge-green">من الصندوق</span>';
       gHtml += '<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);">' +
         '<div><strong>' + escapeHtml(entry.itemName) + '</strong>: +' + fmt(entry.log.qty) + ' ' + entry.unit + ' (' + fmt(entry.log.totalCost) + ' د) ' + sBadge2 +
-        '<div style="font-size:12px; color:var(--text-muted);">' + escapeHtml(entry.log.time) + '</div></div>' +
+        '<div style="font-size:12px; color:var(--text-muted);">' + escapeHtml(relTime(entry.log.time)) + '</div></div>' +
         '<button type="button" class="btn btn-danger btn-sm" onclick="deleteRestockLog(\'' + entry.itemId + '\', \'' + entry.log.id + '\')">حذف</button></div>';
     }
     gLogContainer.innerHTML = gHtml;
@@ -5445,7 +5461,7 @@ function renderActivityLog() {
   for (var i2 = 0; i2 < lim && i2 < rows.length; i2++) {
     var e = rows[i2];
     html += '<div class="log-item">' + avatarHtml(e.by) + '<div style="min-width:0;"><div>' + escapeHtml(e.text) + '</div>' +
-      '<div class="log-time">' + escapeHtml(personName(e.by)) + ' · ' + escapeHtml(e.t) + '</div></div></div>';
+      '<div class="log-time">' + escapeHtml(personName(e.by)) + ' · ' + escapeHtml(relTime(e.t)) + '</div></div></div>';
   }
   if (!html) html = '<div class="hint" style="margin-top:0;">لا يوجد نشاط مسجل بعد.</div>';
   list.innerHTML = html + moreBtnHtml("log", rows.length, LOG_LIM, "renderActivityLog", false);
@@ -5485,7 +5501,7 @@ function renderSuggestions() {
     var x = open[i];
     html += '<div class="sug-item"><div style="min-width:0;"><strong>' + escapeHtml(personName(x.by)) + '</strong>' +
       (x.item ? ' · ' + escapeHtml(x.item) : '') + ': ' + escapeHtml(x.text) +
-      '<div class="log-time">' + escapeHtml(x.time) + '</div></div>' +
+      '<div class="log-time">' + escapeHtml(relTime(x.time)) + '</div></div>' +
       '<button type="button" class="btn btn-success btn-sm" onclick="markSuggestionDone(\'' + x.id + '\')">تم ✔</button></div>';
   }
   document.getElementById("sugList").innerHTML = html;
@@ -6461,7 +6477,7 @@ var NATIVE = (function() { try { return window.BarakaNative && window.BarakaNati
 /* ==================== APP UPDATES THROUGH THE FAMILY SYNC ====================
    Kamal picks a new page file (or sends the one he runs); it goes to Firestore as <code>-page,
    and every phone with the same sync code downloads it, keeps it waiting, and switches with one tap. */
-var APP_BUILD = 1329; // raise with every new version of this file
+var APP_BUILD = 1330; // raise with every new version of this file
 var lastPageCheck = 0, pageBusy = false;
 function updStateSay(txt) { var st = document.getElementById("updState"); if (st) { st.textContent = txt; st.setAttribute("data-live", "1"); } }
 function renderUpdCard() {
